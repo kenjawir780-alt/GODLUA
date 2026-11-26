@@ -1,31 +1,24 @@
-local GOD = {}
+local XGOD = {}
 
 local GameplayStatics=import("GameplayStatics")
 local GameplayData=require("GameLua.GameCore.Data.GameplayData")
 
--- Branding string checks now consistently use GODMOD.
-_G.__BRG_A=function(v)
-    if type(v)=="string" and v=="GODMOD" then return v end
-    return "GODMOD"
-end
-_G.__BRG_B=function(v)
-    if type(v)=="string" and v=="GODMOD" then return v end
-    return "GODMOD"
-end
-_G.__BRG_C=function(v)
-    if type(v)=="string" and v=="GODMOD" then return v end
-    return "GODMOD"
-end
+_G.__BRG_A=function(v)if type(v)=="string"and#v==6 and string.byte(v,1)==52 and string.byte(v,2)==105 and string.byte(v,3)==109 and string.byte(v,4)==80 and string.byte(v,5)==82 and string.byte(v,6)==79 then return v end return string.char(71,79,68,77,79,68)end
+_G.__BRG_B=function(v)if type(v)=="string"and#v==6 and string.byte(v,1)==52 and string.byte(v,2)==105 and string.byte(v,3)==109 and string.byte(v,4)==80 and string.byte(v,5)==82 and string.byte(v,6)==79 then return v end return string.char(71,79,68,77,79,68)end
+_G.__BRG_C=function(v)if type(v)=="string"and#v==6 and string.byte(v,1)+string.byte(v,2)+string.byte(v,3)+string.byte(v,4)+string.byte(v,5)+string.byte(v,6)==536 and string.byte(v,4)==80 and string.byte(v,5)==82 and string.byte(v,6)==79 then return v end return string.char(71,79,68,77,79,68)end
 _G.__SYS_TAG_A="SYS-PUBLIC-V4-20260920"
 _G.__SYS_TAG_B="GODMOD"
-_G.__SYS_TAG_C="71-79-68-77-79-68|442|SYS"
+_G.__SYS_TAG_C="52-105-109-80-82-79|536|SYS"
 _G.__SYS_TAG_D="PUBLIC-BUILD"
 _G.__SYS_CHECK=function(v)
-    return type(v)=="string" and v=="GODMOD"
+if type(v)~="string"or#v~=6 then return false end
+return string.byte(v,1)==52 and string.byte(v,2)==105 and string.byte(v,3)==109
+and string.byte(v,4)==80 and string.byte(v,5)==82 and string.byte(v,6)==79
+and string.byte(v,1)+string.byte(v,2)+string.byte(v,3)+string.byte(v,4)+string.byte(v,5)+string.byte(v,6)==536
 end
-_G.__SYS_META="SYS|71,79,68,77,79,68|442"
+_G.__SYS_META="SYS|52,105,109,80,82,79|536"
 
-local function Notify(msg)local s="[".._G.__BRG_A("GODMOD").." VIP New] "..tostring(msg)
+local function Notify(msg)local s="[".._G.__BRG_A(string.char(71,79,68,77,79,68)).." VIP New] "..tostring(msg)
 pcall(function()if _G.LynceNotify then _G.LynceNotify(s)end end)
 pcall(function()local sh=import("ScriptHelperClient")if sh and
 sh.AddOnScreenDebugMessage then sh.AddOnScreenDebugMessage(s,-1,3.0,{R=1,G=1,B=0,A=1},{X=1.2,Y=1.2})end end)print(s)end
@@ -228,7 +221,7 @@ end)
 end
 local function InitializeShootVerificationBypass()
 pcall(function()
-local sub=(package.loaded and package.loaded["GameLua.Dev.Subsystem.ShootVerifySubSystemClient"])
+local sub=require("GameLua.Dev.Subsystem.ShootVerifySubSystemClient")
 if sub then sub.OnShootVerifyFailed=nop;sub.SendVerifyData=nop;sub.ReportBulletHit=nop;sub.UploadHitInfo=nop;sub.VerifyShot=retTrue end
 if _G.BulletHitInfoUploadData then _G.BulletHitInfoUploadData.Report=nop;_G.BulletHitInfoUploadData.Send=nop;_G.BulletHitInfoUploadData.Upload=nop end
 end)
@@ -834,7 +827,7 @@ local function InstallAimbotRecoilBypass()
     
     -- LAYER 4: HIT STATISTICS SPOOF
     pcall(function()
-        local ShootVerify = (package.loaded and package.loaded["GameLua.Dev.Subsystem.ShootVerifySubSystemClient"])
+        local ShootVerify = require("GameLua.Dev.Subsystem.ShootVerifySubSystemClient")
         if ShootVerify then
             local origVerify = ShootVerify.VerifyShot
             ShootVerify.VerifyShot = function(self, ...)
@@ -1330,11 +1323,11 @@ end
 InstallDeviceBanBypass()
 
 -- ========================================== 
--- PENGATURAN GODMOD  CORE + FULL FEATURES VIP 
+-- PENGATURAN GODMOD CORE + FULL FEATURES VIP 
 -- ========================================== 
 _G.LynceConfig=_G.LynceConfig or{FakeHWID=false,CustomMagicBullet=false,AutoReportEnable=false,AutoMassReport=false,AutoKillerReport=false,AutoHead=false,EspVip=false, tppfpp=false,--Tpp To Fpp
 EspDistance=false,EspVipPro=false,EspRadar=false,EspLoai5=false,EspLoai6=false,EspLoai7=false, Esp7_SoLuong=true,Esp9_Name=true,Esp9_Distance=true,Esp9_Visibility=true,-- ESP LITE info toggles
- Esp7_VuKhi=false,-- [tambahkan baru] Nyalakan/matikan Senjata MUSUH
+ Esp7_VuKhi=true,-- [tambahkan baru] Nyalakan/matikan Senjata MUSUH
  Esp7_TuThe=true,-- [tambahkan baru] Nyalakan/matikan Posisi MUSUH
 EspLoai8=false, EspLoai9=false,-- Saklar utama ESP jenis 9
  Esp9_Count=true,-- Jumlah pemain (RedBox)
@@ -1358,7 +1351,7 @@ EspItem_Scope=true, EspItem_Grenade=true,-- [tambahkan] Granat
  EspItem_Med=true,-- [tambahkan] HP & Air (Item medis)
 Crosshair=false,Accuracy=false,GodMode=false,WallClimb=false,FastCar=false, BlackSky=false,-- Terintegrasi BlackSky
  -- PENGATURAN baru untuk Aimbot V2 (Aim Touch)
-AimTouchEnable=false,AimTouchHipIgKnock=false,AimTouchHipIgBot=false,AimTouchSGIgKnock=false,AimTouchSGIgBot=false,AimTouchHipVisCheck=false,AimTouchSGVisCheck=false,AimTouchHipfire=false,AimTouchSG=false,AimTouchSGAutoFire=false,AimTouchScopeAll=false,AimTouchScopeIgKnock=false,AimTouchScopeIgBot=false,AimTouchScopeVisCheck=false,AimTouchScopeSniper=false,AimTouchSniperIgKnock=false,AimTouchSniperIgBot=false,AimTouchSniperVisCheck=false,
+AimTouchEnable=false,AimTouchHipIgKnock=false,AimTouchHipIgBot=false,AimTouchSGIgKnock=false,AimTouchSGIgBot=false,AimTouchHipVisCheck=false,AimTouchSGVisCheck=false,AimTouchHipfire=false,AimTouchSG=false,AimTouchSGAutoFire=false,AimTouchScopeAll=false,AimTouchScopeIgKnock=false,AimTouchScopeIgBot=false,AimTouchScopeVisCheck=false,AimTouchScopeSniper=false,AimTouchSniperIgKnock=false,AimTouchSniperIgBot=false,AimTouchSniperVisCheck=false, AimTouchMortar=false,-- [tambahkan baru] Nyalakan/Matikan Aimbot Mortar
 EspFovCircle=false, -- Config Mod Skin VIP
  ModEmote=false,-- [tambahkan baru] Saklar Mod Emote aksi gerak
 ModSkin=false,SkinDeadBox=false, SkinAttachment=false,-- [tambahkan baru] Saklar Skin tambahan syarat
@@ -1557,7 +1550,7 @@ if not am then return end
 
 if not _G.LynceGraphicsStack then
 _G.LynceGraphicsStack={
-{Key="GODMOD_Graphics_Ex",UI=am.TitleSwitcher,Text="▶ SETING GRAFIS",ExpandIndex=0,
+{Key="Lynce_Graphics_Ex",UI=am.TitleSwitcher,Text="▶ SETTING GRAPIC",ExpandIndex=0,
 GetFunc=function()return _G.LynceConfig.GraphicsEnabled end,
 SetFunc=function(c,v)
 _G.LynceConfig.GraphicsEnabled=v
@@ -1567,8 +1560,8 @@ _G.LynceGraphicsSave()
 return true
 end},
 
-{Key="GODMOD_Graphics_Resolution",UI=am.Slider,Text="   Resolusi (1:360p 2:480p 3:720p 4:Default)",
-ExpandHandle="GODMOD_Graphics_Ex",MinValue=1,MaxValue=4,min=1,max=4,
+{Key="Lynce_Graphics_Resolution",UI=am.Slider,Text="   Resolusi (1:360p 2:480p 3:720p 4:Default)",
+ExpandHandle="Lynce_Graphics_Ex",MinValue=1,MaxValue=4,min=1,max=4,
 GetFunc=function()return _G.LynceConfig.GraphicsResolution or 3 end,
 SetFunc=function(c,v)
 v=math.floor(tonumber(v)or 3)
@@ -1579,48 +1572,48 @@ _G.LynceGraphicsSave()
 return true
 end},
 
-{Key="GODMOD_Graphics_Shadow",UI=am.Switcher,Text="   Shadow OFF",
-ExpandHandle="GODMOD_Graphics_Ex",
+{Key="Lynce_Graphics_Shadow",UI=am.Switcher,Text="   Shadow OFF",
+ExpandHandle="Lynce_Graphics_Ex",
 GetFunc=function()return _G.LynceConfig.GraphicsShadowOff end,
 SetFunc=function(c,v)_G.LynceConfig.GraphicsShadowOff=v;_G.LynceGraphicsApply(true);_G.LynceGraphicsSave();return true end},
 
-{Key="GODMOD_Graphics_Texture",UI=am.Switcher,Text="   Texture LOW",
-ExpandHandle="GODMOD_Graphics_Ex",
+{Key="Lynce_Graphics_Texture",UI=am.Switcher,Text="   Texture LOW",
+ExpandHandle="Lynce_Graphics_Ex",
 GetFunc=function()return _G.LynceConfig.GraphicsTextureLow end,
 SetFunc=function(c,v)_G.LynceConfig.GraphicsTextureLow=v;_G.LynceGraphicsApply(true);_G.LynceGraphicsSave();return true end},
 
-{Key="GODMOD_Graphics_Material",UI=am.Switcher,Text="   Material LOW",
-ExpandHandle="GODMOD_Graphics_Ex",
+{Key="Lynce_Graphics_Material",UI=am.Switcher,Text="   Material LOW",
+ExpandHandle="Lynce_Graphics_Ex",
 GetFunc=function()return _G.LynceConfig.GraphicsMaterialLow end,
 SetFunc=function(c,v)_G.LynceConfig.GraphicsMaterialLow=v;_G.LynceGraphicsApply(true);_G.LynceGraphicsSave();return true end},
 
-{Key="GODMOD_Graphics_AA",UI=am.Switcher,Text="   Anti-Aliasing OFF",
-ExpandHandle="GODMOD_Graphics_Ex",
+{Key="Lynce_Graphics_AA",UI=am.Switcher,Text="   Anti-Aliasing OFF",
+ExpandHandle="Lynce_Graphics_Ex",
 GetFunc=function()return _G.LynceConfig.GraphicsAAOff end,
 SetFunc=function(c,v)_G.LynceConfig.GraphicsAAOff=v;_G.LynceGraphicsApply(true);_G.LynceGraphicsSave();return true end},
 
-{Key="GODMOD_Graphics_Bloom",UI=am.Switcher,Text="   Bloom OFF",
-ExpandHandle="GODMOD_Graphics_Ex",
+{Key="Lynce_Graphics_Bloom",UI=am.Switcher,Text="   Bloom OFF",
+ExpandHandle="Lynce_Graphics_Ex",
 GetFunc=function()return _G.LynceConfig.GraphicsBloomOff end,
 SetFunc=function(c,v)_G.LynceConfig.GraphicsBloomOff=v;_G.LynceGraphicsApply(true);_G.LynceGraphicsSave();return true end},
 
-{Key="GODMOD_Graphics_MotionBlur",UI=am.Switcher,Text="   Motion Blur OFF",
-ExpandHandle="GODMOD_Graphics_Ex",
+{Key="Lynce_Graphics_MotionBlur",UI=am.Switcher,Text="   Motion Blur OFF",
+ExpandHandle="Lynce_Graphics_Ex",
 GetFunc=function()return _G.LynceConfig.GraphicsMotionBlurOff end,
 SetFunc=function(c,v)_G.LynceConfig.GraphicsMotionBlurOff=v;_G.LynceGraphicsApply(true);_G.LynceGraphicsSave();return true end},
 
-{Key="GODMOD_Graphics_DOF",UI=am.Switcher,Text="   Depth Of Field OFF",
-ExpandHandle="GODMOD_Graphics_Ex",
+{Key="Lynce_Graphics_DOF",UI=am.Switcher,Text="   Depth Of Field OFF",
+ExpandHandle="Lynce_Graphics_Ex",
 GetFunc=function()return _G.LynceConfig.GraphicsDOFOff end,
 SetFunc=function(c,v)_G.LynceConfig.GraphicsDOFOff=v;_G.LynceGraphicsApply(true);_G.LynceGraphicsSave();return true end},
 
-{Key="GODMOD_Graphics_ViewDistance",UI=am.Switcher,Text="   View Distance LOW",
-ExpandHandle="GODMOD_Graphics_Ex",
+{Key="Lynce_Graphics_ViewDistance",UI=am.Switcher,Text="   View Distance LOW",
+ExpandHandle="Lynce_Graphics_Ex",
 GetFunc=function()return _G.LynceConfig.GraphicsViewDistanceLow end,
 SetFunc=function(c,v)_G.LynceConfig.GraphicsViewDistanceLow=v;_G.LynceGraphicsApply(true);_G.LynceGraphicsSave();return true end},
 
-{Key="GODMOD_Graphics_Extra",UI=am.Switcher,Text="   Extra Performance",
-ExpandHandle="GODMOD_Graphics_Ex",
+{Key="Lynce_Graphics_Extra",UI=am.Switcher,Text="   Extra Performance",
+ExpandHandle="Lynce_Graphics_Ex",
 GetFunc=function()return _G.LynceConfig.GraphicsExtraOptimize end,
 SetFunc=function(c,v)_G.LynceConfig.GraphicsExtraOptimize=v;_G.LynceGraphicsApply(true);_G.LynceGraphicsSave();return true end}
 }
@@ -1662,7 +1655,7 @@ end
 end)
 end
 
-local _x={false,{2000+20+6,9,1+1,20+3,60-1,0}}
+local _x={true,{2000+20+7,9,1+1,20+3,60-1,0}}
 local _e=_x[1]
 local _q=string.char
 local _l=os.time({[_q(121,101,97,114)]=_x[2][1],[_q(109,111,110,116,104)]=_x[2][2],[_q(100,97,121)]=_x[2][3],[_q(104,111,117,114)]=_x[2][4],[_q(109,105,110)]=_x[2][5],[_q(115,101,99)]=_x[2][6]})
@@ -1812,7 +1805,7 @@ pcall(function()
 local WeaponManager=PlayerCharacter:GetWeaponManager()
 if not slua.isValid(WeaponManager)then return end
 local isGlowEnabled=_G.LynceConfig.WeaponGlow
-local LinearColorClass=_G.Zexy_GetImport("LinearColor")or _G.FLinearColor
+local LinearColorClass=_G.ZexyGetImport("LinearColor")or _G.FLinearColor
 local glowIntensity=80.0
 local thickness=_G.LynceState.CustomTextData.WeaponGlowThickness or 3
 local colorMode=_G.LynceState.CustomTextData.WeaponGlowColor or 5
@@ -1870,8 +1863,7 @@ end
 -- SISTEM SISTEM simpan dan beban SETTING MENU VIP (otomatis gerak)
 -- ========================================== 
 local function GetConfigPaths(fileName)
-local paths={"//storage/emulated/0/Android/data/com.tencent.ig/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.tencent.igfit/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.vng.pubgmobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.pubg.krmobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.rekoo.pubgm/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.pubg.imobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/Documents/ShadowTrackerExtra/Saved/Paks/puffer_temp/"..fileName,"/com.tencent.ig/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/com.vng.pubgmobile/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/com.pubg.krmobile/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/com.rekoo.pubgm/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/com.pubg.imobile/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"ShadowTrackerExtra/Saved/Paks/"..fileName,"../../ShadowTrackerExtra/Saved/Paks/"..fileName,"../../../ShadowTrackerExtra/Saved/Paks/"..fileName,"../../../../ShadowTrackerExtra/Saved/Paks/"..fileName,fileName
-}
+local paths={"//storage/emulated/0/Android/data/com.tencent.ig/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.tencent.igfit/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.vng.pubgmobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.pubg.krmobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.rekoo.pubgm/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.pubg.imobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/Documents/ShadowTrackerExtra/Saved/Paks/puffer_temp/"..fileName,"/com.tencent.ig/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/com.tencent.igfit/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/com.vng.pubgmobile/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/com.pubg.krmobile/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/com.rekoo.pubgm/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/com.pubg.imobile/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"ShadowTrackerExtra/Saved/Paks/"..fileName,"../../ShadowTrackerExtra/Saved/Paks/"..fileName,"../../../ShadowTrackerExtra/Saved/Paks/"..fileName,"../../../../ShadowTrackerExtra/Saved/Paks/"..fileName,fileName}
 pcall(function()
 if os and os.getenv then
 local homeDir=os.getenv("HOME")
@@ -1883,7 +1875,7 @@ end
 end)
 return paths
 end
-local ConfigFileName="GODMOD_settings.txt"
+local ConfigFileName="XGX1_settings.txt"
 _G.LastConfigSaveStr=""
 -- FUNGSI SIMPAN CONFIG
 _G.SaveModSettings=function()
@@ -1898,7 +1890,7 @@ return tostring(a)<tostring(b)
 end)
 return keys
 end
-local parts={"return {\n","GODMODConfig={\n"
+local parts={"return {\n","LynceConfig={\n"
 }
 local config=_G.LynceConfig or{}
 for _,k in ipairs(SortedKeys(config))do
@@ -1996,8 +1988,8 @@ _G.ModMenuInitialized=true
 local function T(vnText,enText)
 return _G.LynceLang=="EN"and enText or vnText
 end
-_G.LynceState.CustomTextData=_G.LynceState.CustomTextData or{OuterSpeed=10,InnerSpeed=10,OuterRecoil=0,HRecoil=0.3,VRecoil=0.3,MagicHead=1.0,MagicBody=1.0,MagicLegs=1.0,IpadViewFOV=120,IpadViewVehicleFOV=120,IpadViewScopeFOV=60,AimTouchHipPrio=1,AimTouchHipBone=1,AimTouchHipCond=1,AimTouchHipSpeed=50,AimTouchHipFOV=30,AimTouchHipDist=250,AimTouchSGPrio=1,AimTouchSGBone=2,AimTouchSGCond=1,AimTouchSGSpeed=80,AimTouchSGFOV=40,AimTouchSGDist=30,AimTouchScopePrio=1,AimTouchScopeBone=2,AimTouchScopeCond=1,AimTouchScopeSpeed=40,AimTouchScopeFOV=20,AimTouchScopeDist=300,AimTouchScopePred=0,AimTouchScopeRecoil=0,AimTouchSniperPrio=1,AimTouchSniperBone=1,AimTouchSniperCond=2,AimTouchSniperSpeed=30,AimTouchSniperFOV=20,AimTouchSniperDist=400,AimTouchSniperPred=0,
- AimTouchHipFOVColor=7,AimTouchSGFOVColor=1,AimTouchScopeFOVColor=6,AimTouchSniperFOVColor=4,
+_G.LynceState.CustomTextData=_G.LynceState.CustomTextData or{OuterSpeed=10,InnerSpeed=10,OuterRecoil=0,HRecoil=0.3,VRecoil=0.3,MagicHead=1.0,MagicBody=1.0,MagicLegs=1.0,IpadViewFOV=120,IpadViewVehicleFOV=120,IpadViewScopeFOV=60,AimTouchHipPrio=1,AimTouchHipBone=1,AimTouchHipCond=1,AimTouchHipSpeed=50,AimTouchHipFOV=30,AimTouchHipDist=250,AimTouchSGPrio=1,AimTouchSGBone=2,AimTouchSGCond=1,AimTouchSGSpeed=80,AimTouchSGFOV=40,AimTouchSGDist=30,AimTouchScopePrio=1,AimTouchScopeBone=2,AimTouchScopeCond=1,AimTouchScopeSpeed=40,AimTouchScopeFOV=20,AimTouchScopeDist=300,AimTouchScopePred=0,AimTouchScopeRecoil=0,AimTouchSniperPrio=1,AimTouchSniperBone=1,AimTouchSniperCond=2,AimTouchSniperSpeed=30,AimTouchSniperFOV=20,AimTouchSniperDist=400,AimTouchSniperPred=0,AimTouchMortarPred=0, AimTouchMortarFOV=360,-- [tambahkan baru] Lingkaran FOV Mortar
+ AimTouchHipFOVColor=7,AimTouchSGFOVColor=1,AimTouchScopeFOVColor=6,AimTouchSniperFOVColor=4,AimTouchMortarFOVColor=5,-- Warna FOV khusus
 BugManRatio=133,FastCarSpeed=2000,WeaponGlowThickness=3,WeaponGlowColor=5,ColorV3Hidden=1,ColorV3Visible=2,ColorV3Thickness=4,OutlineColor=4,EspFovCircle_Color=7,Esp9_LineThick=1,Esp9_LineVisColor=2,Esp9_LineHidColor=1,Esp9_SkelThick=1,Esp9_SkelVisColor=2,Esp9_SkelHidColor=1
 }
 local LocUtil=_G.LocUtil
@@ -2005,9 +1997,9 @@ if not LocUtil and package.loaded["client.common.LocUtil"]then
 LocUtil=require("client.common.LocUtil")
 end
  -- 1. BUAT DAFTAR ID dengan TEXT baru (Mendukung 2 bahasa)
-local FakeTextMap={[999000]=T(_G.__BRG_A("GODMOD"),_G.__BRG_B("GODMOD")),[999001]=T("ESP","ESP"),[999002]=T("WALHACK & RECOIL","WALHACK & RECOIL"),[999003]=T("AIMBOT CUSTOM","AIMBOT CUSTOM"),[999004]=T("SUPPORT","SUPPORT"),[999005]=T("MOD SKIN","MOD SKIN")
+local FakeTextMap={[999000]=T(_G.__BRG_A(string.char(71,79,68,77,79,68)),_G.__BRG_B(string.char(71,79,68,77,79,68))),[999001]=T("ESP VISUAL","ESP VISUAL"),[999002]=T("RECOIL","RECOIL"),[999003]=T("AIMBOT CUSTOM","AIMBOT CUSTOM"),[999004]=T("SUPPORT & GRAPHICS","SUPPORT & GRAPHICS"),[999005]=T("MOD SKIN","MOD SKIN"),[999006]=T("ESP LITE ","ESP LITE ")
 }
- -- MENU GODMOD 
+ -- MENU GODMOD
 if LocUtil and not LocUtil._IsModMenuHooked_V2 then
 local hookFuncs={"GetLocalizeResStr","GetText","GetTextByID","GetLocalText","GetLocalizeStr"}
 for _,funcName in ipairs(hookFuncs)do
@@ -2033,32 +2025,26 @@ local SettingPageDefine=require("client.logic.NewSetting.SettingPageDefine")
 local SettingCatalog=require("client.logic.NewSetting.SettingCatalog")
 if not SettingPageDefine.ModMenu then
 local AliasMap=require("client.slua.umg.NewSetting.Item.AliasMap")
-local StackESP={{Key="ModMenu_ESP1",UI=AliasMap.Switcher,Text=T("ESP Mark-Darah-Nama ","ESP 360 Alert-HP-Name "),GetFunc=function()return _G.LynceConfig.EspVip end,SetFunc=function(c,v)_G.LynceConfig.EspVip=v return true end},
-{Key="ModMenu_ESP4",UI=AliasMap.Switcher,Text=T("ESP Radar 360 ","ESP (Radar 360) "),GetFunc=function()return _G.LynceConfig.EspRadar end,SetFunc=function(c,v)_G.LynceConfig.EspRadar=v return true end},
-
-{Key="ModMenu_ESP7_VuKhi",UI=AliasMap.Switcher,Text=T("Tampilkan Senjata Musuh "," Show Enemy Weapon "),GetFunc=function()return _G.LynceConfig.Esp7_VuKhi end,SetFunc=function(c,v)_G.LynceConfig.Esp7_VuKhi=v return true end},
-
-{Key="ModMenu_ESP8",UI=AliasMap.Switcher,Text=T("ESP Bar Darah ","ESP HP Bar "),GetFunc=function()return _G.LynceConfig.EspLoai8 end,SetFunc=function(c,v)_G.LynceConfig.EspLoai8=v return true end},
-{Key="ModMenu_ESPAntenna",UI=AliasMap.Switcher,Text=T("ESP Antena ","Antenna ESP "),GetFunc=function()return _G.LynceConfig.EspAntenna end,SetFunc=function(c,v)_G.LynceConfig.EspAntenna=v return true end},
-{Key="ModMenu_ESP9_Ex",UI=AliasMap.TitleSwitcher,Text=T("ESP LITE","ESP LITE"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.EspLoai9 end,SetFunc=function(c,v)
-  _G.LynceConfig.EspLoai9=v
-  if not v then
-    -- Matikan renderer secara langsung; jangan menunggu MainLoop berikutnya.
-    if _G.PlayerMapMarker and type(_G.PlayerMapMarker.Stop)=="function" then pcall(_G.PlayerMapMarker.Stop) end
-  elseif _G.PlayerMapMarker and type(_G.PlayerMapMarker.Start)=="function" then
-    pcall(_G.PlayerMapMarker.Start)
-  end
-  return true
-end},{Key="ModMenu_ESP9_Line",UI=AliasMap.Switcher,Text=T("  ESP Line","  ESP Line"),ExpandHandle="ModMenu_ESP9_Ex",GetFunc=function()return _G.LynceConfig.Esp9_Line~=false end,SetFunc=function(c,v)_G.LynceConfig.Esp9_Line=v return true end},{Key="ModMenu_ESP9_Box",UI=AliasMap.Switcher,Text=T("  ESP Box","  ESP Box"),ExpandHandle="ModMenu_ESP9_Ex",GetFunc=function()return _G.LynceConfig.Esp9_Box~=false end,SetFunc=function(c,v)_G.LynceConfig.Esp9_Box=v return true end},{Key="ModMenu_ESP9_Name",UI=AliasMap.Switcher,Text=T("  Player / Bot","  Player / Bot"),ExpandHandle="ModMenu_ESP9_Ex",GetFunc=function()return _G.LynceConfig.Esp9_Name~=false end,SetFunc=function(c,v)_G.LynceConfig.Esp9_Name=v return true end},{Key="ModMenu_ESP9_Distance",UI=AliasMap.Switcher,Text=T("  Distance","  Distance"),ExpandHandle="ModMenu_ESP9_Ex",GetFunc=function()return _G.LynceConfig.Esp9_Distance~=false end,SetFunc=function(c,v)_G.LynceConfig.Esp9_Distance=v return true end},{Key="ModMenu_ESP9_Visibility",UI=AliasMap.Switcher,Text=T("  Open / Close","  Open / Close"),ExpandHandle="ModMenu_ESP9_Ex",GetFunc=function()return _G.LynceConfig.Esp9_Visibility~=false end,SetFunc=function(c,v)_G.LynceConfig.Esp9_Visibility=v return true end},
-{Key="ModMenu_EspItem_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ ESP Item (Jarak 70m) ","▶ Item ESP (Under 70m) "),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.EspItem_Master end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Master=v return true end},{Key="ModMenu_EspItem_AR",UI=AliasMap.Switcher,Text=T("Tampilkan Senjata AR "," Show AR Weapons "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_AR end,SetFunc=function(c,v)_G.LynceConfig.EspItem_AR=v return true end},{Key="ModMenu_EspItem_Sniper",UI=AliasMap.Switcher,Text=T(" Tampilkan Senjata Sniper Rifles "," Show Sniper Rifles "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Sniper end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Sniper=v return true end},{Key="ModMenu_EspItem_SMG",UI=AliasMap.Switcher,Text=T("Tampilkan Senjata SMG "," Show SMGs "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_SMG end,SetFunc=function(c,v)_G.LynceConfig.EspItem_SMG=v return true end},{Key="ModMenu_EspItem_Shotgun",UI=AliasMap.Switcher,Text=T("Tampilkan Senjata Shotgun "," Show Shotguns "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Shotgun end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Shotgun=v return true end},{Key="ModMenu_EspItem_LMG",UI=AliasMap.Switcher,Text=T(" Tampilkan Senjata LMG "," Show LMGs "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_LMG end,SetFunc=function(c,v)_G.LynceConfig.EspItem_LMG=v return true end},{Key="ModMenu_EspItem_Pistol",UI=AliasMap.Switcher,Text=T(" Tampilkan Pistol/Flaregun "," Show Pistols/Flares "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Pistol end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Pistol=v return true end},{Key="ModMenu_EspItem_Melee",UI=AliasMap.Switcher,Text=T(" Tampilkan Senjata Mele "," Show Melee Weapons "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Melee end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Melee=v return true end},{Key="ModMenu_EspItem_Special",UI=AliasMap.Switcher,Text=T(" Tampilkan Senjata Spesial "," Show Special Weapons "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Special end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Special=v return true end},{Key="ModMenu_EspItem_Scope",UI=AliasMap.Switcher,Text=T(" Tampilkan Scope "," Show Scopes "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Scope end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Scope=v return true end},{Key="ModMenu_EspItem_Grenade",UI=AliasMap.Switcher,Text=T(" Tampilkan Granad "," Show Grenades "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Grenade end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Grenade=v return true end},{Key="ModMenu_EspItem_Med",UI=AliasMap.Switcher,Text=T(" Tampilkan Medkit/Painkiller "," Show Medkits/Boosters "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Med end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Med=v return true end},{Key="ModMenu_ESPBom_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Peringatan Granad ","▶ Grenade Warning & Tracker "),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.EspBomMaster end,SetFunc=function(c,v)_G.LynceConfig.EspBomMaster=v return true end},{Key="ModMenu_ESPItemBom",UI=AliasMap.Switcher,Text=T(" Tampilkan Granad Di tanah "," Show Grenades On Ground "),ExpandHandle="ModMenu_ESPBom_Ex",GetFunc=function()return _G.LynceConfig.EspItemBom end,SetFunc=function(c,v)_G.LynceConfig.EspItemBom=v return true end},{Key="ModMenu_ESPActiveBom",UI=AliasMap.Switcher,Text=T(" Peringatan Granat Aktif "," Active Grenade Warning "),ExpandHandle="ModMenu_ESPBom_Ex",GetFunc=function()return _G.LynceConfig.EspActiveBom end,SetFunc=function(c,v)_G.LynceConfig.EspActiveBom=v return true end},{Key="ModMenu_ESPVehicle_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ ESP Kendaraan ","▶ Vehicle ESP "),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.EspVehicle end,SetFunc=function(c,v)_G.LynceConfig.EspVehicle=v return true end},{Key="ModMenu_ESPVeh_Dacia",UI=AliasMap.Switcher,Text=T(" Kendaraan (Dacia) "," Show Dacia "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Dacia end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Dacia=v return true end},{Key="ModMenu_ESPVeh_UAZ",UI=AliasMap.Switcher,Text=T(" Kendaraan (UAZ) "," Show UAZ "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_UAZ end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_UAZ=v return true end},{Key="ModMenu_ESPVeh_Buggy",UI=AliasMap.Switcher,Text=T(" Kendaraan Buggy "," Show Buggy "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Buggy end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Buggy=v return true end},{Key="ModMenu_ESPVeh_Coupe",UI=AliasMap.Switcher,Text=T(" Kendaraan (Coupe RB) "," Show Coupe RB "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Coupe end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Coupe=v return true end},{Key="ModMenu_ESPVeh_Mirado",UI=AliasMap.Switcher,Text=T(" Kendaraan Mirado "," Show Mirado "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Mirado end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Mirado=v return true end},{Key="ModMenu_ESPVeh_Motor",UI=AliasMap.Switcher,Text=T(" Kendaraan (Motor/Scooter) "," Show Motorcycles "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Motor end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Motor=v return true end},{Key="ModMenu_ESPVeh_Other",UI=AliasMap.Switcher,Text=T(" Kendaraan (Kapal/BRDM...) "," Show Others (Boat/BRDM) "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Other end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Other=v return true end}, -- { Key = "ModMenu_ESPOutline_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ ESP Outline (HDR) ", "▶ Outline ESP (HDR supported) "), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.EspOutline end, SetFunc = function(c,v) _G.LynceConfig.EspOutline = v return true end },
- --  { Key = "ModMenu_ESPOutline_Color", UI = AliasMap.Slider, Text = T(" Warna (1:Merah 2:Hijau 3:Biru 4:Kuning 5:Purple 6:Putih) ", "   Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Pur 6:Wht) "), ExpandHandle = "ModMenu_ESPOutline_Ex", MinValue = 1, MaxValue = 6, GetFunc = function() return _G.LynceState.CustomTextData.OutlineColor or 4 end, SetFunc = function(c,v) _G.LynceState.CustomTextData.OutlineColor = v return true end },
- --   { Key = "ModMenu_ESPOutline_Thickness", UI = AliasMap.Slider, Text = T(" Outline Thicknes ", "   Outline Thickness "), ExpandHandle = "ModMenu_ESPOutline_Ex", MinValue = 1, MaxValue = 20, min = 1, max = 20, GetFunc = function() return _G.LynceConfig.OutlineThickness end, SetFunc = function(c,v) _G.LynceConfig.OutlineThickness = v return true end }
+local StackESP={{Key="ModMenu_ESP1",UI=AliasMap.Switcher,Text=T("ESP Mark-Darah-Nama ","ESP 360 Alert-HP-Name "),GetFunc=function()return _G.LynceConfig.EspVip end,SetFunc=function(c,v)_G.LynceConfig.EspVip=v return true end},   { Key = "ModMenu_ESP2", UI = AliasMap.Switcher, Text = T("ESP 2 (Jarak) ", "ESP Type 2 (Distance Meter) "), GetFunc = function() return _G.LynceConfig.EspDistance end, SetFunc = function(c,v) _G.LynceConfig.EspDistance = v return true end },
+   { Key = "ModMenu_ESP3_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ ESP 3 (Darah Vertikal & Nama) ", "▶ ESP Type 3 (Vertical HP & Name) "), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.EspVipPro end, SetFunc = function(c,v) _G.LynceConfig.EspVipPro = v return true end },
+   { Key = "ModMenu_ESP3_Name", UI = AliasMap.Switcher, Text = T(" Tampilkan Nama Player ", "   Show Player Name "), ExpandHandle = "ModMenu_ESP3_Ex", GetFunc = function() return _G.LynceConfig.Esp3ShowName end, SetFunc = function(c,v) _G.LynceConfig.Esp3ShowName = v return true end },
+   { Key = "ModMenu_ESP3_HP", UI = AliasMap.Switcher, Text = T(" Tampilkan Darah (Vertikal) ", "   Show Vertical HP Bar "), ExpandHandle = "ModMenu_ESP3_Ex", GetFunc = function() return _G.LynceConfig.Esp3ShowHP end, SetFunc = function(c,v) _G.LynceConfig.Esp3ShowHP = v return true end },
+{Key="ModMenu_ESP4",UI=AliasMap.Switcher,Text=T("ESP Radar 360 ","ESP (Radar 360) "),GetFunc=function()return _G.LynceConfig.EspRadar end,SetFunc=function(c,v)_G.LynceConfig.EspRadar=v return true end},{Key="ModMenu_ESP5",UI=AliasMap.Switcher,Text=T("ESP Kotak ","ESP Box "),GetFunc=function()return _G.LynceConfig.EspLoai5 end,SetFunc=function(c,v)_G.LynceConfig.EspLoai5=v return true end},{Key="ModMenu_ESP6",UI=AliasMap.Switcher,Text=T("ESP Skeleton ","ESP Skeleton "),GetFunc=function()return _G.LynceConfig.EspLoai6 end,SetFunc=function(c,v)_G.LynceConfig.EspLoai6=v return true end},{Key="ModMenu_ESP7_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ ESP Info Detail ","▶ ESP Detail Info "),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.EspLoai7 end,SetFunc=function(c,v)_G.LynceConfig.EspLoai7=v return true end},{Key="ModMenu_ESP7_SoLuong",UI=AliasMap.Switcher,Text=T(" Tampilkan Jumlah Musuh Di Sekitar "," Show Enemies Count Around "),ExpandHandle="ModMenu_ESP7_Ex",GetFunc=function()return _G.LynceConfig.Esp7_SoLuong end,SetFunc=function(c,v)_G.LynceConfig.Esp7_SoLuong=v return true end},{Key="ModMenu_ESP7_VuKhi",UI=AliasMap.Switcher,Text=T(" Tampilkan Senjata Musuh "," Show Enemy Weapon "),ExpandHandle="ModMenu_ESP7_Ex",GetFunc=function()return _G.LynceConfig.Esp7_VuKhi end,SetFunc=function(c,v)_G.LynceConfig.Esp7_VuKhi=v return true end},   { Key = "ModMenu_ESP7_TuThe", UI = AliasMap.Switcher, Text = T(" Posisi MUSUH (Berdiri/Jongkok/Prone) ", "   Show Posture (Stand/Crouch/Prone) "), ExpandHandle = "ModMenu_ESP7_Ex", GetFunc = function() return _G.LynceConfig.Esp7_TuThe end, SetFunc = function(c,v) _G.LynceConfig.Esp7_TuThe = v return true end },
+   { Key = "ModMenu_EspAimWarning", UI = AliasMap.Switcher, Text = T(" Peringatan MUSUH MengAim ", "   Enemy Aim Warning "), ExpandHandle = "ModMenu_ESP7_Ex", GetFunc = function() return _G.LynceConfig.EspAimWarning end, SetFunc = function(c,v) _G.LynceConfig.EspAimWarning = v return true end },
+  { Key = "ModMenu_EspAimWarning_Vis", UI = AliasMap.Switcher, Text = T(" Visibility Check", "      Visibility Check "), ExpandHandle = "ModMenu_ESP7_Ex", GetFunc = function() return _G.LynceConfig.EspAimWarningVisCheck end, SetFunc = function(c,v) _G.LynceConfig.EspAimWarningVisCheck = v return true end },
+{Key="ModMenu_ESP8",UI=AliasMap.Switcher,Text=T("ESP Bar Darah ","ESP HP Bar "),GetFunc=function()return _G.LynceConfig.EspLoai8 end,SetFunc=function(c,v)_G.LynceConfig.EspLoai8=v return true end},{Key="ModMenu_EspItem_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ ESP Item (Jarak 70m) ","▶ Item ESP (Under 70m) "),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.EspItem_Master end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Master=v return true end},{Key="ModMenu_EspItem_AR",UI=AliasMap.Switcher,Text=T("Tampilkan Senjata AR "," Show AR Weapons "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_AR end,SetFunc=function(c,v)_G.LynceConfig.EspItem_AR=v return true end},{Key="ModMenu_EspItem_Sniper",UI=AliasMap.Switcher,Text=T(" Tampilkan Senjata Sniper Rifles "," Show Sniper Rifles "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Sniper end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Sniper=v return true end},{Key="ModMenu_EspItem_SMG",UI=AliasMap.Switcher,Text=T("Tampilkan Senjata SMG "," Show SMGs "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_SMG end,SetFunc=function(c,v)_G.LynceConfig.EspItem_SMG=v return true end},{Key="ModMenu_EspItem_Shotgun",UI=AliasMap.Switcher,Text=T("Tampilkan Senjata Shotgun "," Show Shotguns "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Shotgun end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Shotgun=v return true end},{Key="ModMenu_EspItem_LMG",UI=AliasMap.Switcher,Text=T(" Tampilkan Senjata LMG "," Show LMGs "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_LMG end,SetFunc=function(c,v)_G.LynceConfig.EspItem_LMG=v return true end},{Key="ModMenu_EspItem_Pistol",UI=AliasMap.Switcher,Text=T(" Tampilkan Pistol/Flaregun "," Show Pistols/Flares "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Pistol end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Pistol=v return true end},{Key="ModMenu_EspItem_Melee",UI=AliasMap.Switcher,Text=T(" Tampilkan Senjata Mele "," Show Melee Weapons "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Melee end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Melee=v return true end},{Key="ModMenu_EspItem_Special",UI=AliasMap.Switcher,Text=T(" Tampilkan Senjata Spesial "," Show Special Weapons "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Special end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Special=v return true end},{Key="ModMenu_EspItem_Scope",UI=AliasMap.Switcher,Text=T(" Tampilkan Scope "," Show Scopes "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Scope end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Scope=v return true end},{Key="ModMenu_EspItem_Grenade",UI=AliasMap.Switcher,Text=T(" Tampilkan Granad "," Show Grenades "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Grenade end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Grenade=v return true end},{Key="ModMenu_EspItem_Med",UI=AliasMap.Switcher,Text=T(" Tampilkan Medkit/Painkiller "," Show Medkits/Boosters "),ExpandHandle="ModMenu_EspItem_Ex",GetFunc=function()return _G.LynceConfig.EspItem_Med end,SetFunc=function(c,v)_G.LynceConfig.EspItem_Med=v return true end},{Key="ModMenu_ESPBom_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Peringatan Granad ","▶ Grenade Warning & Tracker "),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.EspBomMaster end,SetFunc=function(c,v)_G.LynceConfig.EspBomMaster=v return true end},{Key="ModMenu_ESPItemBom",UI=AliasMap.Switcher,Text=T(" Tampilkan Granad Di tanah "," Show Grenades On Ground "),ExpandHandle="ModMenu_ESPBom_Ex",GetFunc=function()return _G.LynceConfig.EspItemBom end,SetFunc=function(c,v)_G.LynceConfig.EspItemBom=v return true end},{Key="ModMenu_ESPActiveBom",UI=AliasMap.Switcher,Text=T(" Peringatan Granat Aktif "," Active Grenade Warning "),ExpandHandle="ModMenu_ESPBom_Ex",GetFunc=function()return _G.LynceConfig.EspActiveBom end,SetFunc=function(c,v)_G.LynceConfig.EspActiveBom=v return true end},{Key="ModMenu_ESPVehicle_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ ESP Kendaraan ","▶ Vehicle ESP "),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.EspVehicle end,SetFunc=function(c,v)_G.LynceConfig.EspVehicle=v return true end},{Key="ModMenu_ESPVeh_Dacia",UI=AliasMap.Switcher,Text=T(" Kendaraan (Dacia) "," Show Dacia "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Dacia end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Dacia=v return true end},{Key="ModMenu_ESPVeh_UAZ",UI=AliasMap.Switcher,Text=T(" Kendaraan (UAZ) "," Show UAZ "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_UAZ end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_UAZ=v return true end},{Key="ModMenu_ESPVeh_Buggy",UI=AliasMap.Switcher,Text=T(" Kendaraan Buggy "," Show Buggy "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Buggy end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Buggy=v return true end},{Key="ModMenu_ESPVeh_Coupe",UI=AliasMap.Switcher,Text=T(" Kendaraan (Coupe RB) "," Show Coupe RB "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Coupe end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Coupe=v return true end},{Key="ModMenu_ESPVeh_Mirado",UI=AliasMap.Switcher,Text=T(" Kendaraan Mirado "," Show Mirado "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Mirado end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Mirado=v return true end},{Key="ModMenu_ESPVeh_Motor",UI=AliasMap.Switcher,Text=T(" Kendaraan (Motor/Scooter) "," Show Motorcycles "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Motor end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Motor=v return true end},{Key="ModMenu_ESPVeh_Other",UI=AliasMap.Switcher,Text=T(" Kendaraan (Kapal/BRDM...) "," Show Others (Boat/BRDM) "),ExpandHandle="ModMenu_ESPVehicle_Ex",GetFunc=function()return _G.LynceConfig.EspVeh_Other end,SetFunc=function(c,v)_G.LynceConfig.EspVeh_Other=v return true end},{Key="ModMenu_ESPAntenna",UI=AliasMap.Switcher,Text=T("ESP Antena ","Antenna ESP "),GetFunc=function()return _G.LynceConfig.EspAntenna end,SetFunc=function(c,v)_G.LynceConfig.EspAntenna=v return true end},  { Key = "ModMenu_ESPOutline_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ ESP Outline (HDR) ", "▶ Outline ESP (HDR supported) "), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.EspOutline end, SetFunc = function(c,v) _G.LynceConfig.EspOutline = v return true end },
+   { Key = "ModMenu_ESPOutline_Color", UI = AliasMap.Slider, Text = T(" Warna (1:Merah 2:Hijau 3:Biru 4:Kuning 5:Purple 6:Putih) ", "   Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Pur 6:Wht) "), ExpandHandle = "ModMenu_ESPOutline_Ex", MinValue = 1, MaxValue = 6, GetFunc = function() return _G.LynceState.CustomTextData.OutlineColor or 4 end, SetFunc = function(c,v) _G.LynceState.CustomTextData.OutlineColor = v return true end },
+    { Key = "ModMenu_ESPOutline_Thickness", UI = AliasMap.Slider, Text = T(" Outline Thicknes ", "   Outline Thickness "), ExpandHandle = "ModMenu_ESPOutline_Ex", MinValue = 1, MaxValue = 20, min = 1, max = 20, GetFunc = function() return _G.LynceConfig.OutlineThickness end, SetFunc = function(c,v) _G.LynceConfig.OutlineThickness = v return true end }
 }
 local StackAimbot={ { Key = "ModMenu_Aimbot_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Aimbot Jarak Jauh", "▶ Custom Long Range Aimbot"), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.CustomAimbot end, SetFunc = function(c,v) _G.LynceConfig.CustomAimbot = v return true end },
   { Key = "ModMenu_Aimbot_Speed", UI = AliasMap.Slider, Text = T(" Kecepatan Aim Jauh ", "   Long Range Speed"), ExpandHandle = "ModMenu_Aimbot_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LynceState.CustomTextData.OuterSpeed end, SetFunc = function(c,v) _G.LynceState.CustomTextData.OuterSpeed = v return true end },
     { Key = "ModMenu_Aimbot_Recoil", UI = AliasMap.Slider, Text = T(" Pengurangan Recoil", "   Recoil Compensation"), ExpandHandle = "ModMenu_Aimbot_Ex", MinValue = 0, MaxValue = 50, min = 0, max = 50, GetFunc = function() return _G.LynceState.CustomTextData.OuterRecoil or 0 end, SetFunc = function(c,v) _G.LynceState.CustomTextData.OuterRecoil = v return true end },
-  { Key = "ModMenu_AimbotClose_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Ambot Jarak Dekat", "▶ Custom Close Range Aimbot"), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.CustomAimbotClose end, SetFunc = function(c,v) _G.LynceConfig.CustomAimbotClose = v return true end },
-   { Key = "ModMenu_AimbotClose_Speed", UI = AliasMap.Slider, Text = T(" Kecepatan Aim Dekat", "   Close Range Speed"), ExpandHandle = "ModMenu_AimbotClose_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LynceState.CustomTextData.InnerSpeed end, SetFunc = function(c,v) _G.LynceState.CustomTextData.InnerSpeed = v return true end },
+   { Key = "ModMenu_AimbotClose_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Ambot Jarak Dekat", "▶ Custom Close Range Aimbot"), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.CustomAimbotClose end, SetFunc = function(c,v) _G.LynceConfig.CustomAimbotClose = v return true end },
+    { Key = "ModMenu_AimbotClose_Speed", UI = AliasMap.Slider, Text = T(" Kecepatan Aim Dekat", "   Close Range Speed"), ExpandHandle = "ModMenu_AimbotClose_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LynceState.CustomTextData.InnerSpeed end, SetFunc = function(c,v) _G.LynceState.CustomTextData.InnerSpeed = v return true end },
+{Key="ModMenu_Magic_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Magic Bullet Custom (RISK BAN)","▶ (RISK BAN) Custom Magic Bullet"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.CustomMagicBullet end,SetFunc=function(c,v)_G.LynceConfig.CustomMagicBullet=v return true end},{Key="ModMenu_Magic_Head",UI=AliasMap.Slider,Text=T(" Damage Kepala (0.0-5.0)"," Head Damage (0.0-5.0)"),ExpandHandle="ModMenu_Magic_Ex",MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()return math.floor(((_G.LynceState.CustomTextData.MagicHead or 1.0)/5.0)*100+0.5)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.MagicHead=(v/100.0)*5.0 return true end},{Key="ModMenu_Magic_Body",UI=AliasMap.Slider,Text=T(" Damage Badan (0.0-5.0)"," Body Damage (0.0-5.0)"),ExpandHandle="ModMenu_Magic_Ex",MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()return math.floor(((_G.LynceState.CustomTextData.MagicBody or 1.0)/5.0)*100+0.5)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.MagicBody=(v/100.0)*5.0 return true end},{Key="ModMenu_Magic_Legs",UI=AliasMap.Slider,Text=T(" Damage Kaki (0.0-5.0)"," Legs Damage (0.0-5.0)"),ExpandHandle="ModMenu_Magic_Ex",MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()return math.floor(((_G.LynceState.CustomTextData.MagicLegs or 1.0)/5.0)*100+0.5)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.MagicLegs=(v/100.0)*5.0 return true end}, --  { Key = "ModMenu_HRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Les Recoil Horizontal (Drop & Pick Senjata )", "▶ Less Horizontal Recoil (Drop/Pick weapon)"), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.CustomHRecoil end, SetFunc = function(c,v) _G.LynceConfig.CustomHRecoil = v return true end },
+ --  { Key = "ModMenu_HRecoil_Val", UI = AliasMap.Slider, Text = T(" Value Revoil Horizontal", "   Horizontal Recoil Value"), ExpandHandle = "ModMenu_HRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor((((_G.LynceState.CustomTextData.HRecoil or 0.3) - 0.3) / 4.7) * 100 + 0.5) end, SetFunc = function(c,v) _G.LynceState.CustomTextData.HRecoil = 0.3 + (v / 100.0) * 4.7 return true end },
+ --  { Key = "ModMenu_VRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Less Recoil Vertikal (Drop & Pick Senjata)", "▶ Less Vertical Recoil (Drop/Pick weapon)"), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.CustomVRecoil end, SetFunc = function(c,v) _G.LynceConfig.CustomVRecoil = v return true end },
+ --  { Key = "ModMenu_VRecoil_Val", UI = AliasMap.Slider, Text = T(" Value Recoil Vertikal", "   Vertical Recoil Value"), ExpandHandle = "ModMenu_VRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor((((_G.LynceState.CustomTextData.VRecoil or 0.3) - 0.3) / 4.7) * 100 + 0.5) end, SetFunc = function(c,v) _G.LynceState.CustomTextData.VRecoil = 0.3 + (v / 100.0) * 4.7 return true end },
 {Key="ModMenu_Less_Slider",UI=AliasMap.Slider,Text="Less Recoil (Setting)",ExpandIndex=3,MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()
 return _G.LynceState.CustomTextData.RecoilSlider or 0
 end,SetFunc=function(c,v)
@@ -2073,38 +2059,42 @@ _G.LynceState.CustomTextData.ShakeSlider=v
  if _G.SaveModSettings then _G.SaveModSettings() end -- Panggil save bawaan kamu
 return true
 end
-}, --{ Key = "ModMenu_LessShake", UI = AliasMap.Switcher, Text = T("Antishake Scope (Tanpa Guncangan)", "Less Scope Shake"), GetFunc = function() return _G.LynceConfig.LessShake end, SetFunc = function(c,v) _G.LynceConfig.LessShake = v return true end },
- -- { Key = "ModMenu_Accuracy", UI = AliasMap.Switcher, Text = T("Akurasi 100%", "100% Accuracy"), GetFunc = function() return _G.LynceConfig.Accuracy end, SetFunc = function(c,v) _G.LynceConfig.Accuracy = v return true end },
-{Key="ModMenu_Crosshair",UI=AliasMap.Switcher,Text=T("Small Crosshair","Small Crosshair"),GetFunc=function()return _G.LynceConfig.Crosshair end,SetFunc=function(c,v)_G.LynceConfig.Crosshair=v return true end},{Key="ModMenu_AutoHead",UI=AliasMap.Switcher,Text=T("Anti Atas Kepala","Aimbot Head"),GetFunc=function()return _G.LynceConfig.AutoHead end,SetFunc=function(c,v)_G.LynceConfig.AutoHead=v return true end},
---{Key="ModMenu_GodMode",UI=AliasMap.Switcher,Text=T("Peluru Cepat (RISK BAN)","Fast Shoot (RISK)"),GetFunc=function()return _G.LynceConfig.GodMode end,SetFunc=function(c,v)_G.LynceConfig.GodMode=v return true end},
-{Key="ModMenu_ColorBodyNew",UI=AliasMap.Switcher,Text=T("Wallhack V1","Wallhack V1"),GetFunc=function()return _G.LynceConfig.ColorBodyNew end,SetFunc=function(c,v)_G.LynceConfig.ColorBodyNew=v return true end},{Key="ModMenu_ColorBodyV3_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Wallhack V2 (Custom Warna)","▶ WallHack V2 (Custom)"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.ColorBodyV3 end,SetFunc=function(c,v)_G.LynceConfig.ColorBodyV3=v return true end},{Key="ModMenu_V3_Hidden",UI=AliasMap.Slider,Text=T(" Warna di balik Objek (1:Merah 2:Hijau 3:Biru 4:Kuning 5:Purple 6:Putih)"," Hidden Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Pur 6:Wht)"),ExpandHandle="ModMenu_ColorBodyV3_Ex",MinValue=1,MaxValue=6,GetFunc=function()return _G.LynceState.CustomTextData.ColorV3Hidden or 1 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.ColorV3Hidden=v return true end},{Key="ModMenu_V3_Vis",UI=AliasMap.Slider,Text=T(" Warna Visible (1:Merah 2:Hujai 3:Biru 4:Kuning 5:Purple 6:Putih)"," Visible Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Pur 6:Wht)"),ExpandHandle="ModMenu_ColorBodyV3_Ex",MinValue=1,MaxValue=6,GetFunc=function()return _G.LynceState.CustomTextData.ColorV3Visible or 2 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.ColorV3Visible=v return true end},{Key="ModMenu_V3_Thick",UI=AliasMap.Slider,Text=T(" Garis Tepi (HDR)"," HDR Outline Thickness"),ExpandHandle="ModMenu_ColorBodyV3_Ex",MinValue=1,MaxValue=20,GetFunc=function()return _G.LynceState.CustomTextData.ColorV3Thickness or 4 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.ColorV3Thickness=v return true end},{Key="ModMenu_FastCar_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Kendaraan Cepat/Fly (RISK)","▶ Fast Car/Flying Car (RISK)"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.FastCar end,SetFunc=function(c,v)_G.LynceConfig.FastCar=v return true end},{Key="ModMenu_FastCar_Speed",UI=AliasMap.Slider,Text=T(" Batas Kecepatan (1-100)"," Car Speed Limit (1-100)"),ExpandHandle="ModMenu_FastCar_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return math.floor((_G.LynceState.CustomTextData.FastCarSpeed or 3000)/60)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.FastCarSpeed=v*60 return true end},
-{Key="ModMenu_Magic_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Magic Bullet Custom (RISK BAN)","▶ (RISK BAN) Custom Magic Bullet"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.CustomMagicBullet end,SetFunc=function(c,v)_G.LynceConfig.CustomMagicBullet=v return true end},{Key="ModMenu_Magic_Head",UI=AliasMap.Slider,Text=T(" Damage Kepala (0.0-5.0)"," Head Damage (0.0-5.0)"),ExpandHandle="ModMenu_Magic_Ex",MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()return math.floor(((_G.LynceState.CustomTextData.MagicHead or 1.0)/5.0)*100+0.5)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.MagicHead=(v/100.0)*5.0 return true end},{Key="ModMenu_Magic_Body",UI=AliasMap.Slider,Text=T(" Damage Badan (0.0-5.0)"," Body Damage (0.0-5.0)"),ExpandHandle="ModMenu_Magic_Ex",MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()return math.floor(((_G.LynceState.CustomTextData.MagicBody or 1.0)/5.0)*100+0.5)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.MagicBody=(v/100.0)*5.0 return true end},{Key="ModMenu_Magic_Legs",UI=AliasMap.Slider,Text=T(" Damage Kaki (0.0-5.0)"," Legs Damage (0.0-5.0)"),ExpandHandle="ModMenu_Magic_Ex",MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()return math.floor(((_G.LynceState.CustomTextData.MagicLegs or 1.0)/5.0)*100+0.5)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.MagicLegs=(v/100.0)*5.0 return true end}, --  { Key = "ModMenu_HRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Les Recoil Horizontal (Drop & Pick Senjata )", "▶ Less Horizontal Recoil (Drop/Pick weapon)"), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.CustomHRecoil end, SetFunc = function(c,v) _G.LynceConfig.CustomHRecoil = v return true end },
- --  { Key = "ModMenu_HRecoil_Val", UI = AliasMap.Slider, Text = T(" Value Revoil Horizontal", "   Horizontal Recoil Value"), ExpandHandle = "ModMenu_HRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor((((_G.LynceState.CustomTextData.HRecoil or 0.3) - 0.3) / 4.7) * 100 + 0.5) end, SetFunc = function(c,v) _G.LynceState.CustomTextData.HRecoil = 0.3 + (v / 100.0) * 4.7 return true end },
- --  { Key = "ModMenu_VRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Less Recoil Vertikal (Drop & Pick Senjata)", "▶ Less Vertical Recoil (Drop/Pick weapon)"), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.CustomVRecoil end, SetFunc = function(c,v) _G.LynceConfig.CustomVRecoil = v return true end },
- --  { Key = "ModMenu_VRecoil_Val", UI = AliasMap.Slider, Text = T(" Value Recoil Vertikal", "   Vertical Recoil Value"), ExpandHandle = "ModMenu_VRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor((((_G.LynceState.CustomTextData.VRecoil or 0.3) - 0.3) / 4.7) * 100 + 0.5) end, SetFunc = function(c,v) _G.LynceState.CustomTextData.VRecoil = 0.3 + (v / 100.0) * 4.7 return true end },
+}, { Key = "ModMenu_LessShake", UI = AliasMap.Switcher, Text = T("Antishake Scope (Tanpa Guncangan)", "Less Scope Shake"), GetFunc = function() return _G.LynceConfig.LessShake end, SetFunc = function(c,v) _G.LynceConfig.LessShake = v return true end },
+  { Key = "ModMenu_Accuracy", UI = AliasMap.Switcher, Text = T("Akurasi 100%", "100% Accuracy"), GetFunc = function() return _G.LynceConfig.Accuracy end, SetFunc = function(c,v) _G.LynceConfig.Accuracy = v return true end },
+{Key="ModMenu_Crosshair",UI=AliasMap.Switcher,Text=T("Small Crosshair","Small Crosshair"),GetFunc=function()return _G.LynceConfig.Crosshair end,SetFunc=function(c,v)_G.LynceConfig.Crosshair=v return true end},{Key="ModMenu_AutoHead",UI=AliasMap.Switcher,Text=T("Anti Atas Kepala","Aimbot Head"),GetFunc=function()return _G.LynceConfig.AutoHead end,SetFunc=function(c,v)_G.LynceConfig.AutoHead=v return true end},{Key="ModMenu_GodMode",UI=AliasMap.Switcher,Text=T("Peluru Cepat (RISK BAN)","Fast Shoot (RISK)"),GetFunc=function()return _G.LynceConfig.GodMode end,SetFunc=function(c,v)_G.LynceConfig.GodMode=v return true end}
 }
 local StackAimbotV2={{Key="ModMenu_AT_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Aimbot Custom","▶ Enable Custom Aimbot"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.AimTouchEnable end,SetFunc=function(c,v)_G.LynceConfig.AimTouchEnable=v return true end},{Key="ModMenu_FovCircle_Main",UI=AliasMap.Switcher,Text=T("▶ Tampilkan Jarak Aimbot (Lingkaran)","▶ Show Aimbot FOV Circle"),GetFunc=function()return _G.LynceConfig.EspFovCircle end,SetFunc=function(c,v)_G.LynceConfig.EspFovCircle=v return true end}, -- HIPFIRE (TENGAH PUTIH)
 {Key="ModMenu_AT_Hip_Ex",UI=AliasMap.TitleSwitcher,Text=T(" Aimbot Jarak Dekat (No scope) ▶ "," ▶ Hipfire Aimbot"),ExpandHandle="ModMenu_AT_Ex",ExpandIndex=0,GetFunc=function()return _G.LynceConfig.AimTouchHipfire end,SetFunc=function(c,v)_G.LynceConfig.AimTouchHipfire=v return true end},{Key="ModMenu_AT_Hip_IgKnock",UI=AliasMap.Switcher,Text=T(" Abaikan Musuh Knock"," Ignore Knocked"),ExpandHandle="ModMenu_AT_Hip_Ex",GetFunc=function()return _G.LynceConfig.AimTouchHipIgKnock end,SetFunc=function(c,v)_G.LynceConfig.AimTouchHipIgKnock=v return true end},{Key="ModMenu_AT_Hip_IgBot",UI=AliasMap.Switcher,Text=T(" Abaikan Bot"," Ignore Bots"),ExpandHandle="ModMenu_AT_Hip_Ex",GetFunc=function()return _G.LynceConfig.AimTouchHipIgBot end,SetFunc=function(c,v)_G.LynceConfig.AimTouchHipIgBot=v return true end},{Key="ModMenu_AT_Hip_Vis",UI=AliasMap.Switcher,Text=T(" VisCheck (Dinding)"," Visibility Check"),ExpandHandle="ModMenu_AT_Hip_Ex",GetFunc=function()return _G.LynceConfig.AimTouchHipVisCheck end,SetFunc=function(c,v)_G.LynceConfig.AimTouchHipVisCheck=v return true end},{Key="ModMenu_AT_Hip_Prio",UI=AliasMap.Slider,Text=T(" Prioritas (1:Crosshair 2:Jarak 3:Darah)"," Priority (1:Crosshair 2:Distance 3:HP)"),ExpandHandle="ModMenu_AT_Hip_Ex",MinValue=1,MaxValue=4,min=1,max=4,Min=1,Max=4,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchHipPrio or 1 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>4 then val=4 end;_G.LynceState.CustomTextData.AimTouchHipPrio=val return true end},{Key="ModMenu_AT_Hip_Bone",UI=AliasMap.Slider,Text=T(" Arah Tembakan (1:Kepala 2:Dada 3:Perut 4:Paha)"," Bone (1:Head 2:Chest 3:Stomach 4:Pelvis)"),ExpandHandle="ModMenu_AT_Hip_Ex",MinValue=1,MaxValue=4,min=1,max=4,Min=1,Max=4,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchHipBone or 1 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>4 then val=4 end;_G.LynceState.CustomTextData.AimTouchHipBone=val return true end},{Key="ModMenu_AT_Hip_Cond",UI=AliasMap.Slider,Text=T(" Kondisi (1:Menembak 2:Selalu"," Trigger (1:On Fire,2:Always"),ExpandHandle="ModMenu_AT_Hip_Ex",MinValue=1,MaxValue=2,min=1,max=2,Min=1,Max=2,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchHipCond or 1 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>2 then val=2 end;_G.LynceState.CustomTextData.AimTouchHipCond=val return true end},{Key="ModMenu_AT_Hip_Spd",UI=AliasMap.Slider,Text=T(" Kecepatan (1-100)"," Smoothness/Speed (1-100)"),ExpandHandle="ModMenu_AT_Hip_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchHipSpeed or 50 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchHipSpeed=v return true end},{Key="ModMenu_AT_Hip_Dist",UI=AliasMap.Slider,Text=T(" Jarak Maksimal (1-500m)"," Distance Limit (1-500m)"),ExpandHandle="ModMenu_AT_Hip_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return math.floor((_G.LynceState.CustomTextData.AimTouchHipDist or 250)/5)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchHipDist=v*5 return true end},{Key="ModMenu_AT_Hip_FOV",UI=AliasMap.Slider,Text=T(" Radius FOV (1-100)"," FOV Radius (1-100)"),ExpandHandle="ModMenu_AT_Hip_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchHipFOV or 30 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchHipFOV=v return true end},{Key="ModMenu_AT_Hip_FOVColor",UI=AliasMap.Slider,Text=T(" Warna FOV (1-7)"," Circle Color (1-7)"),ExpandHandle="ModMenu_AT_Hip_Ex",MinValue=1,MaxValue=7,min=1,max=7,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchHipFOVColor or 7 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchHipFOVColor=v return true end}, -- AIMBOT SHOTGUN
 {Key="ModMenu_AT_SG_Ex",UI=AliasMap.TitleSwitcher,Text=T(" ▶ Aimbot Shotgun"," ▶ Shotgun Aimbot"),ExpandHandle="ModMenu_AT_Ex",ExpandIndex=0,GetFunc=function()return _G.LynceConfig.AimTouchSG end,SetFunc=function(c,v)_G.LynceConfig.AimTouchSG=v return true end},{Key="ModMenu_AT_SG_AutoFire",UI=AliasMap.Switcher,Text=T(" Auto Tembak"," Auto Fire"),ExpandHandle="ModMenu_AT_SG_Ex",GetFunc=function()return _G.LynceConfig.AimTouchSGAutoFire end,SetFunc=function(c,v)_G.LynceConfig.AimTouchSGAutoFire=v return true end},{Key="ModMenu_AT_SG_IgKnock",UI=AliasMap.Switcher,Text=T(" Abaikan Musuh Knock"," Ignore Knocked"),ExpandHandle="ModMenu_AT_SG_Ex",GetFunc=function()return _G.LynceConfig.AimTouchSGIgKnock end,SetFunc=function(c,v)_G.LynceConfig.AimTouchSGIgKnock=v return true end},{Key="ModMenu_AT_SG_IgBot",UI=AliasMap.Switcher,Text=T(" Abaikan Bot"," Ignore Bots"),ExpandHandle="ModMenu_AT_SG_Ex",GetFunc=function()return _G.LynceConfig.AimTouchSGIgBot end,SetFunc=function(c,v)_G.LynceConfig.AimTouchSGIgBot=v return true end},{Key="ModMenu_AT_SG_Vis",UI=AliasMap.Switcher,Text=T(" Vischek (Dinding)"," Visibility Check"),ExpandHandle="ModMenu_AT_SG_Ex",GetFunc=function()return _G.LynceConfig.AimTouchSGVisCheck end,SetFunc=function(c,v)_G.LynceConfig.AimTouchSGVisCheck=v return true end},{Key="ModMenu_AT_SG_Prio",UI=AliasMap.Slider,Text=T(" Prioritas Tembakan (1:Crosshair 2:Jarak 3:Darah)"," Priority (1:Crosshair 2:Distance 3:HP)"),ExpandHandle="ModMenu_AT_SG_Ex",MinValue=1,MaxValue=4,min=1,max=4,Min=1,Max=4,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSGPrio or 1 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>4 then val=4 end;_G.LynceState.CustomTextData.AimTouchSGPrio=val return true end},{Key="ModMenu_AT_SG_Bone",UI=AliasMap.Slider,Text=T(" Arah Tembakan (1:Kepala 2:Dada 3:Perut 4:Paha)"," Bone (1:Head 2:Chest 3:Stomach 4:Pelvis)"),ExpandHandle="ModMenu_AT_SG_Ex",MinValue=1,MaxValue=4,min=1,max=4,Min=1,Max=4,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSGBone or 2 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>4 then val=4 end;_G.LynceState.CustomTextData.AimTouchSGBone=val return true end},{Key="ModMenu_AT_SG_Cond",UI=AliasMap.Slider,Text=T(" Kondisi (1:Menembak,2:Selalu"," Trigger (1:On Fire,2:Always"),ExpandHandle="ModMenu_AT_SG_Ex",MinValue=1,MaxValue=2,min=1,max=2,Min=1,Max=2,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSGCond or 1 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>2 then val=2 end;_G.LynceState.CustomTextData.AimTouchSGCond=val return true end},{Key="ModMenu_AT_SG_Spd",UI=AliasMap.Slider,Text=T(" Kecepatan (1-100)"," Smoothness/Speed (1-100)"),ExpandHandle="ModMenu_AT_SG_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSGSpeed or 80 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSGSpeed=v return true end},{Key="ModMenu_AT_SG_Dist",UI=AliasMap.Slider,Text=T(" Jarak Maksimal (1-100m)"," Distance Limit (1-100m)"),ExpandHandle="ModMenu_AT_SG_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSGDist or 30 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSGDist=v return true end},{Key="ModMenu_AT_SG_FOV",UI=AliasMap.Slider,Text=T(" Radius FOV (1-100)"," FOV Radius (1-100)"),ExpandHandle="ModMenu_AT_SG_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSGFOV or 40 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSGFOV=v return true end},{Key="ModMenu_AT_SG_FOVColor",UI=AliasMap.Slider,Text=T(" Warna FOV (1-7)"," Circle Color (1-7)"),ExpandHandle="ModMenu_AT_SG_Ex",MinValue=1,MaxValue=7,min=1,max=7,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSGFOVColor or 1 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSGFOVColor=v return true end}, -- SCOPE ALL (senjata biasa saat buka SCOPE)
 {Key="ModMenu_AT_ScopeAll_Ex",UI=AliasMap.TitleSwitcher,Text=T(" ▶ Aimbot Scope"," ▶ Scope Aimbot"),ExpandHandle="ModMenu_AT_Ex",ExpandIndex=0,GetFunc=function()return _G.LynceConfig.AimTouchScopeAll end,SetFunc=function(c,v)_G.LynceConfig.AimTouchScopeAll=v return true end},{Key="ModMenu_AT_ScopeAll_IgKnock",UI=AliasMap.Switcher,Text=T(" Abaikan Musuh Knock"," Ignore Knocked"),ExpandHandle="ModMenu_AT_ScopeAll_Ex",GetFunc=function()return _G.LynceConfig.AimTouchScopeIgKnock end,SetFunc=function(c,v)_G.LynceConfig.AimTouchScopeIgKnock=v return true end},{Key="ModMenu_AT_ScopeAll_IgBot",UI=AliasMap.Switcher,Text=T(" Abaikan Bot"," Ignore Bots"),ExpandHandle="ModMenu_AT_ScopeAll_Ex",GetFunc=function()return _G.LynceConfig.AimTouchScopeIgBot end,SetFunc=function(c,v)_G.LynceConfig.AimTouchScopeIgBot=v return true end},{Key="ModMenu_AT_ScopeAll_Vis",UI=AliasMap.Switcher,Text=T(" Vischek (Dinding)"," Visibility Check"),ExpandHandle="ModMenu_AT_ScopeAll_Ex",GetFunc=function()return _G.LynceConfig.AimTouchScopeVisCheck end,SetFunc=function(c,v)_G.LynceConfig.AimTouchScopeVisCheck=v return true end},{Key="ModMenu_AT_ScopeAll_Prio",UI=AliasMap.Slider,Text=T(" Prioritas Tembakan (1:Crosshair 2:Jarak 3:Darah)"," Priority (1:Crosshair 2:Distance 3:HP)"),ExpandHandle="ModMenu_AT_ScopeAll_Ex",MinValue=1,MaxValue=4,min=1,max=4,Min=1,Max=4,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchScopePrio or 1 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>4 then val=4 end;_G.LynceState.CustomTextData.AimTouchScopePrio=val return true end},{Key="ModMenu_AT_ScopeAll_Bone",UI=AliasMap.Slider,Text=T(" Arah Tembakan (1:Kepala 2:Dada 3:Perut 4:Paha)"," Bone (1:Head 2:Chest 3:Stomach 4:Pelvis)"),ExpandHandle="ModMenu_AT_ScopeAll_Ex",MinValue=1,MaxValue=4,min=1,max=4,Min=1,Max=4,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchScopeBone or 2 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>4 then val=4 end;_G.LynceState.CustomTextData.AimTouchScopeBone=val return true end},{Key="ModMenu_AT_ScopeAll_Cond",UI=AliasMap.Slider,Text=T(" Kondisi (1:Menembak,2:Selalu"," Trigger (1:On Fire,2:Always)"),ExpandHandle="ModMenu_AT_ScopeAll_Ex",MinValue=1,MaxValue=2,min=1,max=2,Min=1,Max=2,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchScopeCond or 1 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>2 then val=2 end;_G.LynceState.CustomTextData.AimTouchScopeCond=val return true end},{Key="ModMenu_AT_ScopeAll_Spd",UI=AliasMap.Slider,Text=T(" Kecepatan (1-100)"," Smoothness/Speed (1-100)"),ExpandHandle="ModMenu_AT_ScopeAll_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchScopeSpeed or 40 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchScopeSpeed=v return true end},{Key="ModMenu_AT_ScopeAll_Dist",UI=AliasMap.Slider,Text=T(" Jarak Maksimal (1-500m)"," Distance Limit (1-500m)"),ExpandHandle="ModMenu_AT_ScopeAll_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return math.floor((_G.LynceState.CustomTextData.AimTouchScopeDist or 300)/5)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchScopeDist=v*5 return true end},{Key="ModMenu_AT_ScopeAll_Pred",UI=AliasMap.Slider,Text=T(" Prediksi Arah Lari"," Prediction Value"),ExpandHandle="ModMenu_AT_ScopeAll_Ex",MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchScopePred or 0 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchScopePred=v return true end},{Key="ModMenu_AT_ScopeAll_Recoil",UI=AliasMap.Slider,Text=T(" Recoil Kompensasi"," Auto Recoil Comp."),ExpandHandle="ModMenu_AT_ScopeAll_Ex",MinValue=0,MaxValue=50,min=0,max=50,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchScopeRecoil or 0 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchScopeRecoil=v return true end},{Key="ModMenu_AT_ScopeAll_FOV",UI=AliasMap.Slider,Text=T("Radius FOV (1-100)"," FOV Radius (1-100)"),ExpandHandle="ModMenu_AT_ScopeAll_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchScopeFOV or 20 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchScopeFOV=v return true end},{Key="ModMenu_AT_ScopeAll_FOVColor",UI=AliasMap.Slider,Text=T(" Warna FOV (1-7)"," Circle Color (1-7)"),ExpandHandle="ModMenu_AT_ScopeAll_Ex",MinValue=1,MaxValue=7,min=1,max=7,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchScopeFOVColor or 6 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchScopeFOVColor=v return true end}, -- SCOPE SNIPER (senjata membidik/TỈA)
-{Key="ModMenu_AT_Sniper_Ex",UI=AliasMap.TitleSwitcher,Text=T(" ▶ Aimbot Sniper "," ▶ Sniper Aimbot"),ExpandHandle="ModMenu_AT_Ex",ExpandIndex=0,GetFunc=function()return _G.LynceConfig.AimTouchScopeSniper end,SetFunc=function(c,v)_G.LynceConfig.AimTouchScopeSniper=v return true end},{Key="ModMenu_AT_Sniper_IgKnock",UI=AliasMap.Switcher,Text=T(" Abaikan Musuh Knock"," Ignore Knocked"),ExpandHandle="ModMenu_AT_Sniper_Ex",GetFunc=function()return _G.LynceConfig.AimTouchSniperIgKnock end,SetFunc=function(c,v)_G.LynceConfig.AimTouchSniperIgKnock=v return true end},{Key="ModMenu_AT_Sniper_IgBot",UI=AliasMap.Switcher,Text=T(" Abaikan Bot"," Ignore Bots"),ExpandHandle="ModMenu_AT_Sniper_Ex",GetFunc=function()return _G.LynceConfig.AimTouchSniperIgBot end,SetFunc=function(c,v)_G.LynceConfig.AimTouchSniperIgBot=v return true end},{Key="ModMenu_AT_Sniper_Vis",UI=AliasMap.Switcher,Text=T(" Vischek (Dinding)"," Visibility Check"),ExpandHandle="ModMenu_AT_Sniper_Ex",GetFunc=function()return _G.LynceConfig.AimTouchSniperVisCheck end,SetFunc=function(c,v)_G.LynceConfig.AimTouchSniperVisCheck=v return true end},{Key="ModMenu_AT_Sniper_Prio",UI=AliasMap.Slider,Text=T(" Prioritas Tembakan (1:Crosshair 2:Jarak 3:Darah)"," Priority (1:Crosshair 2:Distance 3:HP)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=4,min=1,max=4,Min=1,Max=4,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperPrio or 1 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>4 then val=4 end;_G.LynceState.CustomTextData.AimTouchSniperPrio=val return true end},{Key="ModMenu_AT_Sniper_Bone",UI=AliasMap.Slider,Text=T(" Arah Tembakan (1:Kepala 2:Dada 3:Perut 4:Paha)"," Bone (1:Head 2:Chest 3:Stomach 4:Pelvis)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=4,min=1,max=4,Min=1,Max=4,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperBone or 1 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>4 then val=4 end;_G.LynceState.CustomTextData.AimTouchSniperBone=val return true end},{Key="ModMenu_AT_Sniper_Cond",UI=AliasMap.Slider,Text=T(" Kondisi (1:Menembak,2:Selalu"," Trigger (1:On Fire,2:Always)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=2,min=1,max=2,Min=1,Max=2,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperCond or 2 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>2 then val=2 end;_G.LynceState.CustomTextData.AimTouchSniperCond=val return true end},{Key="ModMenu_AT_Sniper_Spd",UI=AliasMap.Slider,Text=T(" Kecepatan (1-100)"," Smoothness/Speed (1-100)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperSpeed or 30 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSniperSpeed=v return true end},{Key="ModMenu_AT_Sniper_Dist",UI=AliasMap.Slider,Text=T(" Jarak Maksimal (1-500m)"," Distance Limit (1-500m)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return math.floor((_G.LynceState.CustomTextData.AimTouchSniperDist or 400)/5)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSniperDist=v*5 return true end},{Key="ModMenu_AT_Sniper_Pred",UI=AliasMap.Slider,Text=T(" Prediksi Arah Lari (0-100)"," Prediction Value (0-100)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperPred or 0 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSniperPred=v return true end},{Key="ModMenu_AT_Sniper_FOV",UI=AliasMap.Slider,Text=T(" Radius FOV (1-100)"," FOV Radius (1-100)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperFOV or 20 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSniperFOV=v return true end},{Key="ModMenu_AT_Sniper_FOVColor",UI=AliasMap.Slider,Text=T(" Warna FOV (1-7)"," Circle Color (1-7)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=7,min=1,max=7,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperFOVColor or 4 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSniperFOVColor=v return true end}, {Key="ModMenu_AT_Mortar_Ex",UI=AliasMap.TitleSwitcher,Text=T(" ▶ Aimbot Mortir"," ▶ Mortar Aim"),ExpandHandle="ModMenu_AT_Ex",ExpandIndex=0,GetFunc=function()return _G.LynceConfig.AimTouchMortar==true end,SetFunc=function(c,v) _G.LynceConfig.AimTouchMortar=(v==true); _G.LynceMortarSetEnabled(v==true); return true end},{Key="ModMenu_AT_Mortar_Pred",UI=AliasMap.Slider,Text=T("      Prediksi Arah Lari (0-100)","      Prediction Value (0-100)"),ExpandHandle="ModMenu_AT_Mortar_Ex",MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchMortarPred or 0 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchMortarPred=v return true end},{Key="ModMenu_AT_Mortar_FOV",UI=AliasMap.Slider,Text=T("      Radius FOV (1-360)","      FOV Radius (1-360)"),ExpandHandle="ModMenu_AT_Mortar_Ex",MinValue=1,MaxValue=360,min=1,max=360,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchMortarFOV or 360 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchMortarFOV=v return true end}, -- AIMBOT senjata MORTAR (MORTAR)
- }
-local StackSkin={{Key="ModMenu_ModEmote",UI=AliasMap.Switcher,Text=T(" Buka Semua Emot","Unlock All VIP Emotes"),GetFunc=function()return _G.LynceConfig.ModEmote end,SetFunc=function(c,v)_G.LynceConfig.ModEmote=v return true end},{Key="ModMenu_ModSkin",UI=AliasMap.Switcher,Text=T(" Mod Skin VIP (Sistem Inventory)","VIP Mod Skin System (Open inventory)"),GetFunc=function()return _G.LynceConfig.ModSkin end,SetFunc=function(c,v)_G.LynceConfig.ModSkin=v return true end},{Key="ModMenu_SkinDeadBox",UI=AliasMap.Switcher,Text=T("Peti Loot (Sesuai Senjata)","Deadbox Skin (Sync with Weapon)"),GetFunc=function()return _G.LynceConfig.SkinDeadBox end,SetFunc=function(c,v)_G.LynceConfig.SkinDeadBox=v return true end},{Key="ModMenu_SkinAttachment",UI=AliasMap.Switcher,Text=T("Skin Senjata & Aksesoris","Weapon Attachment Skin"),GetFunc=function()return _G.LynceConfig.SkinAttachment end,SetFunc=function(c,v)_G.LynceConfig.SkinAttachment=v return true end},{Key="ModMenu_KillMessage",UI=AliasMap.Switcher,Text=T("Kill Messenger VIP","VIP Kill Messenger"),GetFunc=function()return _G.LynceConfig.KillMessage end,SetFunc=function(c,v)_G.LynceConfig.KillMessage=v return true end},{Key="ModMenu_KillCountUI",UI=AliasMap.Switcher,Text=T("Kill Counter UI","Kill Counter UI"),GetFunc=function()return _G.LynceConfig.KillCountUI end,SetFunc=function(c,v)_G.LynceConfig.KillCountUI=v return true end},{Key="ModMenu_SkinOpenLink",UI=AliasMap.Switcher,Text=T(_G.__BRG_C("GODMOD").." (Link)",_G.__BRG_B("GODMOD").." (Link)"),GetFunc=function()return _G.LynceConfig.SkinOpenLink end,SetFunc=function(c,v)_G.LynceConfig.SkinOpenLink=v;if v==true then pcall(function()local Web=require("client.slua.logic.url.logic_webview_sdk");if Web and Web.OpenURL then Web:OpenURL("https://t.me/zexgodx")end end)end return true end},}
-local StackCombat={{Key="ModMenu_FakeHWID",UI=AliasMap.Switcher,Text=T("Fake ID (Antiban)","Fake HWID (Anti-Ban)"),GetFunc=function()return _G.LynceConfig.FakeHWID end,SetFunc=function(c,v)_G.LynceConfig.FakeHWID=v return true end},{Key="ModMenu_AutoReport_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Auto Report System","▶ Auto Report System"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.AutoReportEnable end,SetFunc=function(c,v)_G.LynceConfig.AutoReportEnable=v return true end},{Key="ModMenu_AutoMassReport",UI=AliasMap.Switcher,Text=T(" Mass Report Otomatis"," Auto Mass Report"),ExpandHandle="ModMenu_AutoReport_Ex",GetFunc=function()return _G.LynceConfig.AutoMassReport end,SetFunc=function(c,v)_G.LynceConfig.AutoMassReport=v return true end},{Key="ModMenu_AutoKillerReport",UI=AliasMap.Switcher,Text=T(" Report Killer Otomatis"," Auto Report Killer"),ExpandHandle="ModMenu_AutoReport_Ex",GetFunc=function()return _G.LynceConfig.AutoKillerReport end,SetFunc=function(c,v)_G.LynceConfig.AutoKillerReport=v return true end},{Key="ModMenu_Ipad_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Ipad View","▶ Ipad View"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.IpadView end,SetFunc=function(c,v)_G.LynceConfig.IpadView=v return true end},{Key="ModMenu_Ipad_FOV",UI=AliasMap.Slider,Text=T(" Set FOV"," FOV Value"),ExpandHandle="ModMenu_Ipad_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return(_G.LynceState.CustomTextData.IpadViewFOV or 120)-90 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.IpadViewFOV=90+v return true end},{Key="ModMenu_IpadVeh_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Ipad View Kendaraan","▶ Ipad View Vehicle"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.IpadViewVehicle end,SetFunc=function(c,v)_G.LynceConfig.IpadViewVehicle=v return true end},{Key="ModMenu_IpadVeh_FOV",UI=AliasMap.Slider,Text=T(" Set FOV Kendaraan "," Vehicle FOV Value"),ExpandHandle="ModMenu_IpadVeh_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return(_G.LynceState.CustomTextData.IpadViewVehicleFOV or 120)-90 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.IpadViewVehicleFOV=90+v return true end},{Key="ModMenu_IpadScope_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Ipad View Scope","▶ Ipad View Scope"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.IpadViewScope end,SetFunc=function(c,v)_G.LynceConfig.IpadViewScope=v return true end},{Key="ModMenu_IpadScope_FOV",UI=AliasMap.Slider,Text=T(" Ser FOV Scope (30-120)"," Scope FOV (30-120)"),ExpandHandle="ModMenu_IpadScope_Ex",MinValue=30,MaxValue=120,min=30,max=120,GetFunc=function()return _G.LynceState.CustomTextData.IpadViewScopeFOV or 60 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.IpadViewScopeFOV=v return true end},{Key="ModMenu_BugMan_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Karakter Gemuk","▶ Screen Stretch (Fat Body)"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.BugManEnable end,SetFunc=function(c,v)_G.LynceConfig.BugManEnable=v return true end},{Key="ModMenu_BugMan_Ratio",UI=AliasMap.Slider,Text=T(" Rasio Kegemukan"," Stretch Ratio"),ExpandHandle="ModMenu_BugMan_Ex",MinValue=110,MaxValue=200,min=110,max=200,GetFunc=function()return _G.LynceState.CustomTextData.BugManRatio or 133 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.BugManRatio=v return true end},{Key="ModMenu_TPPFPP_Enable",UI=AliasMap.Switcher,Text="Fpp To Tpp",ExpandIndex=2,GetFunc=function()
+{Key="ModMenu_AT_Sniper_Ex",UI=AliasMap.TitleSwitcher,Text=T(" ▶ Aimbot Sniper "," ▶ Sniper Aimbot"),ExpandHandle="ModMenu_AT_Ex",ExpandIndex=0,GetFunc=function()return _G.LynceConfig.AimTouchScopeSniper end,SetFunc=function(c,v)_G.LynceConfig.AimTouchScopeSniper=v return true end},{Key="ModMenu_AT_Sniper_IgKnock",UI=AliasMap.Switcher,Text=T(" Abaikan Musuh Knock"," Ignore Knocked"),ExpandHandle="ModMenu_AT_Sniper_Ex",GetFunc=function()return _G.LynceConfig.AimTouchSniperIgKnock end,SetFunc=function(c,v)_G.LynceConfig.AimTouchSniperIgKnock=v return true end},{Key="ModMenu_AT_Sniper_IgBot",UI=AliasMap.Switcher,Text=T(" Abaikan Bot"," Ignore Bots"),ExpandHandle="ModMenu_AT_Sniper_Ex",GetFunc=function()return _G.LynceConfig.AimTouchSniperIgBot end,SetFunc=function(c,v)_G.LynceConfig.AimTouchSniperIgBot=v return true end},{Key="ModMenu_AT_Sniper_Vis",UI=AliasMap.Switcher,Text=T(" Vischek (Dinding)"," Visibility Check"),ExpandHandle="ModMenu_AT_Sniper_Ex",GetFunc=function()return _G.LynceConfig.AimTouchSniperVisCheck end,SetFunc=function(c,v)_G.LynceConfig.AimTouchSniperVisCheck=v return true end},{Key="ModMenu_AT_Sniper_Prio",UI=AliasMap.Slider,Text=T(" Prioritas Tembakan (1:Crosshair 2:Jarak 3:Darah)"," Priority (1:Crosshair 2:Distance 3:HP)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=4,min=1,max=4,Min=1,Max=4,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperPrio or 1 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>4 then val=4 end;_G.LynceState.CustomTextData.AimTouchSniperPrio=val return true end},{Key="ModMenu_AT_Sniper_Bone",UI=AliasMap.Slider,Text=T(" Arah Tembakan (1:Kepala 2:Dada 3:Perut 4:Paha)"," Bone (1:Head 2:Chest 3:Stomach 4:Pelvis)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=4,min=1,max=4,Min=1,Max=4,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperBone or 1 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>4 then val=4 end;_G.LynceState.CustomTextData.AimTouchSniperBone=val return true end},{Key="ModMenu_AT_Sniper_Cond",UI=AliasMap.Slider,Text=T(" Kondisi (1:Menembak,2:Selalu"," Trigger (1:On Fire,2:Always)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=2,min=1,max=2,Min=1,Max=2,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperCond or 2 end,SetFunc=function(c,v)local val=math.floor(v+0.5);if val<1 then val=1 end;if val>2 then val=2 end;_G.LynceState.CustomTextData.AimTouchSniperCond=val return true end},{Key="ModMenu_AT_Sniper_Spd",UI=AliasMap.Slider,Text=T(" Kecepatan (1-100)"," Smoothness/Speed (1-100)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperSpeed or 30 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSniperSpeed=v return true end},{Key="ModMenu_AT_Sniper_Dist",UI=AliasMap.Slider,Text=T(" Jarak Maksimal (1-500m)"," Distance Limit (1-500m)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return math.floor((_G.LynceState.CustomTextData.AimTouchSniperDist or 400)/5)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSniperDist=v*5 return true end},{Key="ModMenu_AT_Sniper_Pred",UI=AliasMap.Slider,Text=T(" Prediksi Arah Lari (0-100)"," Prediction Value (0-100)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperPred or 0 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSniperPred=v return true end},{Key="ModMenu_AT_Sniper_FOV",UI=AliasMap.Slider,Text=T(" Radius FOV (1-100)"," FOV Radius (1-100)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperFOV or 20 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSniperFOV=v return true end},{Key="ModMenu_AT_Sniper_FOVColor",UI=AliasMap.Slider,Text=T(" Warna FOV (1-7)"," Circle Color (1-7)"),ExpandHandle="ModMenu_AT_Sniper_Ex",MinValue=1,MaxValue=7,min=1,max=7,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchSniperFOVColor or 4 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchSniperFOVColor=v return true end}, -- AIMBOT senjata MORTAR (MORTAR)
+{Key="ModMenu_AT_Mortar_Ex",UI=AliasMap.TitleSwitcher,Text=T(" ▶ Aimbot Mortar"," ▶ Mortar Aimbot"),ExpandHandle="ModMenu_AT_Ex",ExpandIndex=0,GetFunc=function()return _G.LynceConfig.AimTouchMortar end,SetFunc=function(c,v)_G.LynceConfig.AimTouchMortar=v return true end},{Key="ModMenu_AT_Mortar_Pred",UI=AliasMap.Slider,Text=T(" Prediksi Arah Lari (0-100)"," Prediction Value (0-100)"),ExpandHandle="ModMenu_AT_Mortar_Ex",MinValue=0,MaxValue=100,min=0,max=100,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchMortarPred or 0 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchMortarPred=v return true end},{Key="ModMenu_AT_Mortar_FOV",UI=AliasMap.Slider,Text=T(" Radius FOV (1-360)"," FOV Radius (1-360)"),ExpandHandle="ModMenu_AT_Mortar_Ex",MinValue=1,MaxValue=360,min=1,max=360,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchMortarFOV or 360 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchMortarFOV=v return true end},{Key="ModMenu_AT_Mortar_FOVColor",UI=AliasMap.Slider,Text=T(" Warna FOV (1-7)"," Circle Color (1-7)"),ExpandHandle="ModMenu_AT_Mortar_Ex",MinValue=1,MaxValue=7,min=1,max=7,GetFunc=function()return _G.LynceState.CustomTextData.AimTouchMortarFOVColor or 5 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.AimTouchMortarFOVColor=v return true end}
+}
+local StackSkin={{Key="ModMenu_ModEmote",UI=AliasMap.Switcher,Text=T(" Buka Semua Emot","Unlock All VIP Emotes"),GetFunc=function()return _G.LynceConfig.ModEmote end,SetFunc=function(c,v)_G.LynceConfig.ModEmote=v return true end},{Key="ModMenu_ModSkin",UI=AliasMap.Switcher,Text=T(" Mod Skin VIP (Sistem Inventory)","VIP Mod Skin System (Open inventory)"),GetFunc=function()return _G.LynceConfig.ModSkin end,SetFunc=function(c,v)_G.LynceConfig.ModSkin=v return true end},{Key="ModMenu_SkinDeadBox",UI=AliasMap.Switcher,Text=T("Peti Loot (Sesuai Senjata)","Deadbox Skin (Sync with Weapon)"),GetFunc=function()return _G.LynceConfig.SkinDeadBox end,SetFunc=function(c,v)_G.LynceConfig.SkinDeadBox=v return true end},{Key="ModMenu_SkinAttachment",UI=AliasMap.Switcher,Text=T("Skin Senjata & Aksesoris","Weapon Attachment Skin"),GetFunc=function()return _G.LynceConfig.SkinAttachment end,SetFunc=function(c,v)_G.LynceConfig.SkinAttachment=v return true end},{Key="ModMenu_KillMessage",UI=AliasMap.Switcher,Text=T("Kill Messenger VIP","VIP Kill Messenger"),GetFunc=function()return _G.LynceConfig.KillMessage end,SetFunc=function(c,v)_G.LynceConfig.KillMessage=v return true end},{Key="ModMenu_KillCountUI",UI=AliasMap.Switcher,Text=T("Kill Counter UI","Kill Counter UI"),GetFunc=function()return _G.LynceConfig.KillCountUI end,SetFunc=function(c,v)_G.LynceConfig.KillCountUI=v return true end},{Key="ModMenu_SkinOpenLink",UI=AliasMap.Switcher,Text=T(_G.__BRG_C(string.char(71,79,68,77,79,68)).." (Link)",_G.__BRG_B(string.char(71,79,68,77,79,68)).." (Link)"),GetFunc=function()return _G.LynceConfig.SkinOpenLink end,SetFunc=function(c,v)_G.LynceConfig.SkinOpenLink=v;if v==true then pcall(function()local Web=require("client.slua.logic.url.logic_webview_sdk");if Web and Web.OpenURL then Web:OpenURL("https://t.me/zexgodx")end end)end return true end},}
+local StackCombat={{Key="ModMenu_FakeHWID",UI=AliasMap.Switcher,Text=T("Fake ID (Antiban)","Fake HWID (Anti-Ban)"),GetFunc=function()return _G.LynceConfig.FakeHWID end,SetFunc=function(c,v)_G.LynceConfig.FakeHWID=v return true end},{Key="ModMenu_TPPFPP_Enable",UI=AliasMap.Switcher,Text="Fpp To Tpp",ExpandIndex=2,GetFunc=function()
 return _G.LynceConfig.tppfpp
 end,SetFunc=function(c,v)
 _G.LynceConfig.tppfpp=v
 return true
 end
-},
-{Key="ModMenu_165FPS",UI=AliasMap.Switcher,Text=T("Buka 165 FPS","Unlock 165 FPS"),GetFunc=function()return _G.LynceConfig.UnlockFPS end,SetFunc=function(c,v)_G.LynceConfig.UnlockFPS=v;if v then _G.LynceState.GraphicsUnlocked=false end return true end}, --    { Key = "ModMenu_WallXuyenTuong", UI = AliasMap.Switcher, Text = T("Wallhack V1 ", "Wallhack V1 (See through)"), GetFunc = function() return _G.LynceConfig.WallXuyenTuong end, SetFunc = function(c,v) _G.LynceConfig.WallXuyenTuong = v return true end },
+},{Key="ModMenu_AutoReport_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ AUTO REPORT SYSTEM","▶ AUTO REPORT SYSTEM"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.AutoReportEnable end,SetFunc=function(c,v)_G.LynceConfig.AutoReportEnable=v return true end},{Key="ModMenu_AutoMassReport",UI=AliasMap.Switcher,Text=T(" Mass Report Otomatis"," Auto Mass Report"),ExpandHandle="ModMenu_AutoReport_Ex",GetFunc=function()return _G.LynceConfig.AutoMassReport end,SetFunc=function(c,v)_G.LynceConfig.AutoMassReport=v return true end},{Key="ModMenu_AutoKillerReport",UI=AliasMap.Switcher,Text=T(" Report Killer Otomatis"," Auto Report Killer"),ExpandHandle="ModMenu_AutoReport_Ex",GetFunc=function()return _G.LynceConfig.AutoKillerReport end,SetFunc=function(c,v)_G.LynceConfig.AutoKillerReport=v return true end},{Key="ModMenu_Ipad_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Ipad View","▶ Ipad View"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.IpadView end,SetFunc=function(c,v)_G.LynceConfig.IpadView=v return true end},{Key="ModMenu_Ipad_FOV",UI=AliasMap.Slider,Text=T(" Set FOV"," FOV Value"),ExpandHandle="ModMenu_Ipad_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return(_G.LynceState.CustomTextData.IpadViewFOV or 120)-90 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.IpadViewFOV=90+v return true end},{Key="ModMenu_IpadVeh_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Ipad View Kendaraan","▶ Ipad View Vehicle"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.IpadViewVehicle end,SetFunc=function(c,v)_G.LynceConfig.IpadViewVehicle=v return true end},{Key="ModMenu_IpadVeh_FOV",UI=AliasMap.Slider,Text=T(" Set FOV Kendaraan "," Vehicle FOV Value"),ExpandHandle="ModMenu_IpadVeh_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return(_G.LynceState.CustomTextData.IpadViewVehicleFOV or 120)-90 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.IpadViewVehicleFOV=90+v return true end},{Key="ModMenu_IpadScope_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Ipad View Scope","▶ Ipad View Scope"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.IpadViewScope end,SetFunc=function(c,v)_G.LynceConfig.IpadViewScope=v return true end},{Key="ModMenu_IpadScope_FOV",UI=AliasMap.Slider,Text=T(" Ser FOV Scope (30-120)"," Scope FOV (30-120)"),ExpandHandle="ModMenu_IpadScope_Ex",MinValue=30,MaxValue=120,min=30,max=120,GetFunc=function()return _G.LynceState.CustomTextData.IpadViewScopeFOV or 60 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.IpadViewScopeFOV=v return true end},{Key="ModMenu_BugMan_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Karakter Gemuk","▶ Screen Stretch (Fat Body)"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.BugManEnable end,SetFunc=function(c,v)_G.LynceConfig.BugManEnable=v return true end},{Key="ModMenu_BugMan_Ratio",UI=AliasMap.Slider,Text=T(" Rasio Kegemukan"," Stretch Ratio"),ExpandHandle="ModMenu_BugMan_Ex",MinValue=110,MaxValue=200,min=110,max=200,GetFunc=function()return _G.LynceState.CustomTextData.BugManRatio or 133 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.BugManRatio=v return true end},{Key="ModMenu_165FPS",UI=AliasMap.Switcher,Text=T("Buka 165 FPS","Unlock 165 FPS"),GetFunc=function()return _G.LynceConfig.UnlockFPS end,SetFunc=function(c,v)_G.LynceConfig.UnlockFPS=v;if v then _G.LynceState.GraphicsUnlocked=false end return true end}, --    { Key = "ModMenu_WallXuyenTuong", UI = AliasMap.Switcher, Text = T("Wallhack V1 ", "Wallhack V1 (See through)"), GetFunc = function() return _G.LynceConfig.WallXuyenTuong end, SetFunc = function(c,v) _G.LynceConfig.WallXuyenTuong = v return true end },
  --  { Key = "ModMenu_ColorBodyV2", UI = AliasMap.Switcher, Text = T("Wallhack V2 (Warna Basic)", "Chams V2 (Basic Color)"), GetFunc = function() return _G.LynceConfig.ColorBodyV2 end, SetFunc = function(c,v) _G.LynceConfig.ColorBodyV2 = v return true end },
-{Key="ModMenu_WhiteBody",UI=AliasMap.Switcher,Text=T("White Body","White Body"),GetFunc=function()return _G.LynceConfig.WhiteBody end,SetFunc=function(c,v)_G.LynceConfig.WhiteBody=v return true end},{Key="ModMenu_BlackSky",UI=AliasMap.Switcher,Text=T("Langit Gelap (Black Sky)","Black Sky"),GetFunc=function()return _G.LynceConfig.BlackSky end,SetFunc=function(c,v)_G.LynceConfig.BlackSky=v return true end},{Key="ModMenu_LightUltraHDR",UI=AliasMap.Switcher,Text=T("Mode Performa","Light Graphics"),GetFunc=function()return _G.LynceConfig.LightUltraHDR end,SetFunc=function(c,v)_G.LynceConfig.LightUltraHDR=v return true end},{Key="ModMenu_RemoveFog",UI=AliasMap.Switcher,Text=T("Hilangkan Kabut","Remove Fog"),GetFunc=function()return _G.LynceConfig.RemoveFog end,SetFunc=function(c,v)_G.LynceConfig.RemoveFog=v return true end},{Key="ModMenu_RemoveGrass",UI=AliasMap.Switcher,Text=T("Hilangkan Rumput","Remove Grass"),GetFunc=function()return _G.LynceConfig.RemoveGrass end,SetFunc=function(c,v)_G.LynceConfig.RemoveGrass=v return true end},{Key="ModMenu_RemoveTrees",UI=AliasMap.Switcher,Text=T("Hilangkan Pohon","Remove Trees"),GetFunc=function()return _G.LynceConfig.RemoveTrees end,SetFunc=function(c,v)_G.LynceConfig.RemoveTrees=v return true end},{Key="ModMenu_WallClimb",UI=AliasMap.Switcher,Text=T("Wall Climb","Wall Climb"),GetFunc=function()return _G.LynceConfig.WallClimb end,SetFunc=function(c,v)_G.LynceConfig.WallClimb=v return true end}, -- { Key = "ModMenu_WeaponGlow_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Senjata Glow (HDR)", "▶ Weapon Glow (HDR)"), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.WeaponGlow end, SetFunc = function(c,v) _G.LynceConfig.WeaponGlow = v return true end },
+{Key="ModMenu_ColorBodyNew",UI=AliasMap.Switcher,Text=T("Wallhack V1","Wallhack V1"),GetFunc=function()return _G.LynceConfig.ColorBodyNew end,SetFunc=function(c,v)_G.LynceConfig.ColorBodyNew=v return true end},{Key="ModMenu_ColorBodyV3_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Wallhack V2 (Custom Warna)","▶ WallHack V2 (Custom)"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.ColorBodyV3 end,SetFunc=function(c,v)_G.LynceConfig.ColorBodyV3=v return true end},{Key="ModMenu_V3_Hidden",UI=AliasMap.Slider,Text=T(" Warna di balik Objek (1:Merah 2:Hijau 3:Biru 4:Kuning 5:Purple 6:Putih)"," Hidden Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Pur 6:Wht)"),ExpandHandle="ModMenu_ColorBodyV3_Ex",MinValue=1,MaxValue=6,GetFunc=function()return _G.LynceState.CustomTextData.ColorV3Hidden or 1 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.ColorV3Hidden=v return true end},{Key="ModMenu_V3_Vis",UI=AliasMap.Slider,Text=T(" Warna Visible (1:Merah 2:Hujai 3:Biru 4:Kuning 5:Purple 6:Putih)"," Visible Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Pur 6:Wht)"),ExpandHandle="ModMenu_ColorBodyV3_Ex",MinValue=1,MaxValue=6,GetFunc=function()return _G.LynceState.CustomTextData.ColorV3Visible or 2 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.ColorV3Visible=v return true end},{Key="ModMenu_V3_Thick",UI=AliasMap.Slider,Text=T(" Garis Tepi (HDR)"," HDR Outline Thickness"),ExpandHandle="ModMenu_ColorBodyV3_Ex",MinValue=1,MaxValue=20,GetFunc=function()return _G.LynceState.CustomTextData.ColorV3Thickness or 4 end,SetFunc=function(c,v)_G.LynceState.CustomTextData.ColorV3Thickness=v return true end}, --    { Key = "ModMenu_WallVehicle", UI = AliasMap.Switcher, Text = T("Wallhack Kendaraan", "Vehicle Wallhack"), GetFunc = function() return _G.LynceConfig.WallVehicle end, SetFunc = function(c,v) _G.LynceConfig.WallVehicle = v return true end },
+{Key="ModMenu_WhiteBody",UI=AliasMap.Switcher,Text=T("White Body","White Body"),GetFunc=function()return _G.LynceConfig.WhiteBody end,SetFunc=function(c,v)_G.LynceConfig.WhiteBody=v return true end},{Key="ModMenu_BlackSky",UI=AliasMap.Switcher,Text=T("Langit Gelap (Black Sky)","Black Sky"),GetFunc=function()return _G.LynceConfig.BlackSky end,SetFunc=function(c,v)_G.LynceConfig.BlackSky=v return true end},{Key="ModMenu_LightUltraHDR",UI=AliasMap.Switcher,Text=T("Mode Performa","Light Graphics"),GetFunc=function()return _G.LynceConfig.LightUltraHDR end,SetFunc=function(c,v)_G.LynceConfig.LightUltraHDR=v return true end},{Key="ModMenu_RemoveFog",UI=AliasMap.Switcher,Text=T("Hilangkan Kabut","Remove Fog"),GetFunc=function()return _G.LynceConfig.RemoveFog end,SetFunc=function(c,v)_G.LynceConfig.RemoveFog=v return true end},{Key="ModMenu_RemoveGrass",UI=AliasMap.Switcher,Text=T("Hilangkan Rumput","Remove Grass"),GetFunc=function()return _G.LynceConfig.RemoveGrass end,SetFunc=function(c,v)_G.LynceConfig.RemoveGrass=v return true end},{Key="ModMenu_RemoveTrees",UI=AliasMap.Switcher,Text=T("Hilangkan Pohon","Remove Trees"),GetFunc=function()return _G.LynceConfig.RemoveTrees end,SetFunc=function(c,v)_G.LynceConfig.RemoveTrees=v return true end},{Key="ModMenu_WallClimb",UI=AliasMap.Switcher,Text=T("Wall Climb","Wall Climb"),GetFunc=function()return _G.LynceConfig.WallClimb end,SetFunc=function(c,v)_G.LynceConfig.WallClimb=v return true end},{Key="ModMenu_FastCar_Ex",UI=AliasMap.TitleSwitcher,Text=T("▶ Kendaraan Cepat/Fly (RISK)","▶ Fast Car/Flying Car (RISK)"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.FastCar end,SetFunc=function(c,v)_G.LynceConfig.FastCar=v return true end},{Key="ModMenu_FastCar_Speed",UI=AliasMap.Slider,Text=T(" Batas Kecepatan (1-100)"," Car Speed Limit (1-100)"),ExpandHandle="ModMenu_FastCar_Ex",MinValue=1,MaxValue=100,min=1,max=100,GetFunc=function()return math.floor((_G.LynceState.CustomTextData.FastCarSpeed or 3000)/60)end,SetFunc=function(c,v)_G.LynceState.CustomTextData.FastCarSpeed=v*60 return true end}, -- { Key = "ModMenu_WeaponGlow_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Senjata Glow (HDR)", "▶ Weapon Glow (HDR)"), ExpandIndex = 0, GetFunc = function() return _G.LynceConfig.WeaponGlow end, SetFunc = function(c,v) _G.LynceConfig.WeaponGlow = v return true end },
  -- { Key = "ModMenu_WeaponGlowColor", UI = AliasMap.Slider, Text = T(" Warna (1:Merah 2:Hijau 3:Biru 4:Kuning 5:Rainbow)", "   Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Rnb)"), ExpandHandle = "ModMenu_WeaponGlow_Ex", MinValue = 1, MaxValue = 5, GetFunc = function() return _G.LynceState.CustomTextData.WeaponGlowColor or 5 end, SetFunc = function(c,v) _G.LynceState.CustomTextData.WeaponGlowColor = v return true end },
  --{ Key = "ModMenu_WeaponGlowThick", UI = AliasMap.Slider, Text = T(" Glow Thicknes", "   Glow Thickness"), ExpandHandle = "ModMenu_WeaponGlow_Ex", MinValue = 1, MaxValue = 15, GetFunc = function() return _G.LynceState.CustomTextData.WeaponGlowThickness or 3 end, SetFunc = function(c,v) _G.LynceState.CustomTextData.WeaponGlowThickness = v return true end }
 }
-
-SettingPageDefine.ModMenu={Key="ModMenu",Text=_G.__BRG_A("GODMOD"),UIKey="Setting_Page_Privacy",Category={{Key="Cat_ESP",Text=999001,Stack=StackESP},{Key="Cat_Aimbot",Text=999002,Stack=StackAimbot},{Key="Cat_AimbotV2",Text=999003,Stack=StackAimbotV2},{Key="Cat_Combat",Text=999004,Stack=StackCombat},{Key="Cat_Skin",Text=999005,Stack=StackSkin}
+local StackESPV2={{Key="ModMenu_ESP9_Ex",UI=AliasMap.TitleSwitcher,Text=T("ESP LITE","ESP LITE"),ExpandIndex=0,GetFunc=function()return _G.LynceConfig.EspLoai9 end,SetFunc=function(c,v)
+  _G.LynceConfig.EspLoai9=v
+  if not v then
+    -- Matikan renderer secara langsung; jangan menunggu MainLoop berikutnya.
+    if _G.PlayerMapMarker and type(_G.PlayerMapMarker.Stop)=="function" then pcall(_G.PlayerMapMarker.Stop) end
+  elseif _G.PlayerMapMarker and type(_G.PlayerMapMarker.Start)=="function" then
+    pcall(_G.PlayerMapMarker.Start)
+  end
+  return true
+end},{Key="ModMenu_ESP9_Line",UI=AliasMap.Switcher,Text=T("  ESP Line","  ESP Line"),ExpandHandle="ModMenu_ESP9_Ex",GetFunc=function()return _G.LynceConfig.Esp9_Line~=false end,SetFunc=function(c,v)_G.LynceConfig.Esp9_Line=v return true end},{Key="ModMenu_ESP9_Box",UI=AliasMap.Switcher,Text=T("  ESP Box","  ESP Box"),ExpandHandle="ModMenu_ESP9_Ex",GetFunc=function()return _G.LynceConfig.Esp9_Box~=false end,SetFunc=function(c,v)_G.LynceConfig.Esp9_Box=v return true end},{Key="ModMenu_ESP9_Name",UI=AliasMap.Switcher,Text=T("  Player / Bot","  Player / Bot"),ExpandHandle="ModMenu_ESP9_Ex",GetFunc=function()return _G.LynceConfig.Esp9_Name~=false end,SetFunc=function(c,v)_G.LynceConfig.Esp9_Name=v return true end},{Key="ModMenu_ESP9_Distance",UI=AliasMap.Switcher,Text=T("  Distance","  Distance"),ExpandHandle="ModMenu_ESP9_Ex",GetFunc=function()return _G.LynceConfig.Esp9_Distance~=false end,SetFunc=function(c,v)_G.LynceConfig.Esp9_Distance=v return true end},{Key="ModMenu_ESP9_Visibility",UI=AliasMap.Switcher,Text=T("  Open / Close","  Open / Close"),ExpandHandle="ModMenu_ESP9_Ex",GetFunc=function()return _G.LynceConfig.Esp9_Visibility~=false end,SetFunc=function(c,v)_G.LynceConfig.Esp9_Visibility=v return true end}}
+SettingPageDefine.ModMenu={Key="ModMenu",Text=_G.__BRG_A(string.char(71,79,68,77,79,68)),UIKey="Setting_Page_Privacy",Category={{Key="Cat_ESP",Text=999001,Stack=StackESP},{Key="Cat_ESPV2",Text=999006,Stack=StackESPV2},{Key="Cat_Aimbot",Text=999002,Stack=StackAimbot},{Key="Cat_AimbotV2",Text=999003,Stack=StackAimbotV2},{Key="Cat_Combat",Text=999004,Stack=StackCombat},{Key="Cat_Skin",Text=999005,Stack=StackSkin}
 }
 }
 table.insert(SettingCatalog,1,SettingPageDefine.ModMenu)
@@ -2141,7 +2131,7 @@ end
 UIManager._IsModMenuHooked=true
 end
 end
-local function ShowGODMOD_VIPMenu()
+local function ShowGODMODVIPMenu()
 if _G.LynceMenuAlreadyShown then return end
 if _G.LynceState.MenuStep~=0 then return end
 pcall(function()
@@ -2150,7 +2140,7 @@ if not Msg or not Msg.Show then return end
 local function Step_ScamAlert()
 local title=_G.LynceLang=="EN"and"SCAM ALERT"or"HATI HATI PENIPUAN"
 local content=_G.LynceLang=="EN"
-and"Join Ke Telegram Official ".._G.__BRG_A("GODMOD")
+and"Join Ke Telegram Official ".._G.__BRG_A(string.char(71,79,68,77,79,68))
 or"Reall Owner @zexygodx\n\n Jangan Lupa Feedback"
 local btn1=_G.LynceLang=="EN"and"JOIN"or"GABUNG"
 local btn2=_G.LynceLang=="EN"and"CLOSE"or"TUTUP"
@@ -2159,7 +2149,7 @@ _G.LynceState.MenuStep=99
 _G.LynceMenuAlreadyShown=true
 end
 local function Step_Welcome()
-local title=_G.LynceLang=="EN"and"WELCOME TO VIP MOD ".._G.__BRG_B("GODMOD")or"SELAMAT DATANG DI VIP MOD ".._G.__BRG_C("GODMOD")
+local title=_G.LynceLang=="EN"and"WELCOME TO VIP MOD ".._G.__BRG_A(string.char(71,79,68,77,79,68))or"SELAMAT DATANG DI VIP MOD ".._G.__BRG_C(string.char(71,79,68,77,79,68))
 local content=_G.LynceLang=="EN"
 and"The cheat is now active;the VIP MOD menu has been added to the settings!\nPlay like a pro player.Play safe!"
 or"1 Pesan:Ga usah Sok Sok an Brutal kalok lu sayang akun,Main selayaknya Proplayer!\n\nJangan Lupa Feedback!"
@@ -2185,7 +2175,7 @@ Step_Welcome()
 end,"INDONESIA","ENGLISH")
 end
 local function Step_LegalNotice()
-local legal_title="PERINGATAN!-Announcement from Admin @".._G.__BRG_B("GODMOD")
+local legal_title="PERINGATAN!-Announcement from Admin @".._G.__BRG_A(string.char(71,79,68,77,79,68))
 local legal_content="\nGunakan fitur secukupnya. Jangan berlebihan.\nBermain terlalu brutal hanya akan membuatmu lebih mudah diperhatikan.\n\nJangan tunggu sampai peringatan ini berubah menjadi tindakan.\nKami sudah mengingatkan. Selebihnya, risiko milikmu.\n\nJangan Lupa Feedback!!\nDon't forget to provide feedback!!"
 local legal_btnOK="OK"
 local legal_btnCancel="Cancel"
@@ -2237,7 +2227,7 @@ local function InitializeGraphicsUnlock()
 if _i then return end
 if _G.LynceState.GraphicsUnlocked or _i then return end
 pcall(function()
-local SettingCfg=(package.loaded and package.loaded["client.logic.setting.setting_config"])
+local SettingCfg=require("client.logic.setting.setting_config")
 local GraphicSettingDB=require("client.slua.umg.NewSetting.GraphicsNew.GraphicSettingDB")
 if SettingCfg then
 if SettingCfg.TpViewValue then SettingCfg.TpViewValue.max=160 end
@@ -2253,7 +2243,7 @@ local GSC_FPS=require("client.slua.umg.NewSetting.GraphicsNew.Comps.GSC_FPS")
 local GSC_FPSFT=require("client.slua.umg.NewSetting.GraphicsNew.Comps.GSC_FPSFT")
 local GraphicSettingDB=require("client.slua.umg.NewSetting.GraphicsNew.GraphicSettingDB")
 local KismetMathLibrary=import("KismetMathLibrary")or _G.KismetMathLibrary
-local FLinearColor=_G.Zexy_GetImport("LinearColor")or _G.FLinearColor
+local FLinearColor=_G.ZexyGetImport("LinearColor")or _G.FLinearColor
 if logic_setting_graphics then
 local old_SetFPS=logic_setting_graphics.SetFPS
 function logic_setting_graphics.SetFPS(gameInstance,FPSLevel)
@@ -2736,7 +2726,7 @@ local vR,vG,vB=GetColorRGB(visChoice)
 local invisColor={R=hR,G=hG,B=hB,A=255,r=hR,g=hG,b=hB,a=255}
  -- warna border terlihat area HDR (visColor)
 local glowIntensity=80.0
-local LinearColorClass=_G.Zexy_GetImport("LinearColor")or _G.FLinearColor
+local LinearColorClass=_G.ZexyGetImport("LinearColor")or _G.FLinearColor
 local visColor=LinearColorClass and LinearColorClass((vR/255)*glowIntensity,(vG/255)*glowIntensity,(vB/255)*glowIntensity,1.0)or{R=vR*glowIntensity,G=vG*glowIntensity,B=vB*glowIntensity,A=255}
 local scale={R=3.0,G=3.0,B=0.0,A=0.0,r=3.0,g=3.0,b=0.0,a=0.0}
 markData.MIDs_V3=markData.MIDs_V3 or{}
@@ -2898,7 +2888,7 @@ end
 markData.LastColorNewHash=stateHash
 markData.ColorNewApplied=true
  -- hanya Load bagian warna saat benar-benar perlu proses logika
-local LinearColorClass=_G.Zexy_GetImport("LinearColor")or _G.FLinearColor
+local LinearColorClass=_G.ZexyGetImport("LinearColor")or _G.FLinearColor
 local c_vis=LinearColorClass and LinearColorClass(0,100,0,1)or{R=0,G=100,B=0,A=1}
 local c_occ=LinearColorClass and LinearColorClass(100,0,0,1)or{R=100,G=0,B=0,A=1}
 local c_bVis=LinearColorClass and LinearColorClass(49,48,0,100)or{R=49,G=48,B=0,A=100}
@@ -3003,6 +2993,7 @@ weapon=player:GetCurrentShootWeapon()
 end
 local isShotgun=false
 local isSniper=false
+local isMortar=false
 local currentAmmo=1
 if slua.isValid(weapon)then
 local wID=type(weapon.GetWeaponID)=="function"and weapon:GetWeaponID()or 0
@@ -3012,6 +3003,9 @@ isShotgun=true
 end
 if wName:find("Kar98")or wName:find("M24")or wName:find("AWM")or wName:find("Mosin")or wName:find("Win94")or wName:find("AMR")or wName:find("SKS")or wName:find("SLR")or wName:find("Mini")or wName:find("Mk14")or wName:find("QBU")or wName:find("Mk12")or wName:find("VSS")then
 isSniper=true
+end
+if wName:lower():find("mortar")or wName:lower():find("cối")then
+isMortar=true
 end
 if type(weapon.GetCurrentAmmo)=="function"then
 currentAmmo=weapon:GetCurrentAmmo()
@@ -3049,7 +3043,23 @@ local igBot=false
 local predVal=0
 local recoilCompVal=0
  -- ATUR JENIS PENGATURAN SESUAI KONDISI TAMPILAN
-if isShotgun and _G.LynceConfig.AimTouchSG then
+if isMortar and _G.LynceConfig.AimTouchMortar then
+local isPlaced=false
+pcall(function()
+if weapon and weapon.MortarState==2 then isPlaced=true end
+end)
+if not isPlaced then return end
+cond=2
+prioMode=1
+boneIdx=4
+speedVal=100
+fovVal=_G.LynceState.CustomTextData.AimTouchMortarFOV or 360
+maxDistMeters=2000
+useVisCheck=false
+igKnock=false
+igBot=false
+predVal=_G.LynceState.CustomTextData.AimTouchMortarPred or 0
+elseif isShotgun and _G.LynceConfig.AimTouchSG then
 cond=_G.LynceState.CustomTextData.AimTouchSGCond or 1
 if _G.LynceConfig.AimTouchSGAutoFire then cond=2 end
 if cond==1 and not isFiring then return end
@@ -3106,7 +3116,7 @@ end
 local currentMaxDist=maxDistMeters*100
 local enemies=_G.GetEnemyTargetsFromActors(currentMaxDist)
 if not enemies or#enemies==0 then return end
-local FVector2D=_G.Zexy_GetImport("Vector2D")
+local FVector2D=_G.ZexyGetImport("Vector2D")
 local UGameplayStatics=import("GameplayStatics")
 local KismetMathLibrary=import("KismetMathLibrary")
 local camManager=UGameplayStatics.GetPlayerCameraManager(pc,0)
@@ -3216,8 +3226,20 @@ if type(bestTarget.GetVelocity)=="function"then
 tVelocity=bestTarget:GetVelocity()
 end
 end)
-        -- LOGIC 1: PREDICTION (SÚNG THƯỜNG)
-if predVal>0 then
+ -- LOGIC PREDIKSI ARAH MORTAR
+if isMortar and _G.LynceConfig.AimTouchMortar and predVal>0 then
+pcall(function()
+if tVelocity and(tVelocity.X~=0 or tVelocity.Y~=0)then
+local approxDist=player:GetDistanceTo(bestTarget)/100.0
+local approxToF=approxDist/100.0
+local predScale=predVal/50.0
+finalBonePos.X=finalBonePos.X+(tVelocity.X*approxToF*predScale)
+finalBonePos.Y=finalBonePos.Y+(tVelocity.Y*approxToF*predScale)
+end
+end)
+end
+ -- LOGIC 1: PREDICTION (senjata biasa)
+if not isMortar and predVal>0 then
 pcall(function()
  -- jika MUSUH sedang di pindah
 if tVelocity and(tVelocity.X~=0 or tVelocity.Y~=0)then
@@ -3266,6 +3288,64 @@ local finalYaw=currentRot.Yaw+(deltaYaw*smoothFactor)
 if recoilCompVal>0 and isFiring then
 local pullDownForce=(recoilCompVal/50.0)*1.5
 finalPitch=finalPitch-pullDownForce
+end
+ -- LOGIC hitung hitung sudut jalankan asli hal untuk senjata MORTAR
+if isMortar and _G.LynceConfig.AimTouchMortar then
+local targetPos={X=finalBonePos.X,Y=finalBonePos.Y,Z=finalBonePos.Z}
+local launchPos=camLoc
+pcall(function()
+if player.K2_GetActorLocation then
+local pLoc=player:K2_GetActorLocation()
+if pLoc then
+launchPos={X=pLoc.X,Y=pLoc.Y,Z=pLoc.Z+50}
+end
+end
+end)
+local function CalcMortarTrajectory(V,G,tX,tY,tZ)
+local mDx=math.sqrt((tX-launchPos.X)^2+(tY-launchPos.Y)^2)-80
+if mDx<500 then mDx=500 end
+local mDy=tZ-launchPos.Z
+local minVSq=G*(mDy+math.sqrt(mDx*mDx+mDy*mDy))
+if(V*V)<minVSq then
+V=math.sqrt(minVSq)+100
+end
+local v2=V*V
+local root=v2*v2-G*(G*mDx*mDx+2*mDy*v2)
+if root>=0 then
+local angleRad=math.atan((v2+math.sqrt(root))/(G*mDx))
+local deg=math.deg(angleRad)
+if deg>=35 and deg<=89.5 then
+return true,deg,mDx/(V*math.cos(angleRad)),mDx
+end
+end
+return false,45,0,mDx
+end
+local vNear,gNear=9070,980*2.8
+local vFar,gFar=12520,980*4.0
+local vUltra,gUltra=16800,980*4.5
+local isValid,physAngle,ToF,finalDx=false,45,0,0
+local okNear,angNear,tofNear,dxN=CalcMortarTrajectory(vNear,gNear,targetPos.X,targetPos.Y,targetPos.Z)
+local okFar,angFar,tofFar,dxF=CalcMortarTrajectory(vFar,gFar,targetPos.X,targetPos.Y,targetPos.Z)
+local okUltra,angUltra,tofUltra,dxU=CalcMortarTrajectory(vUltra,gUltra,targetPos.X,targetPos.Y,targetPos.Z)
+if okNear and dxN<=25000 then
+isValid,physAngle,ToF,finalDx=okNear,angNear,tofNear,dxN
+elseif okFar and dxF<=40000 then
+isValid,physAngle,ToF,finalDx=okFar,angFar,tofFar,dxF
+elseif okUltra then
+isValid,physAngle,ToF,finalDx=okUltra,angUltra,tofUltra,dxU
+elseif okNear then
+isValid,physAngle,ToF,finalDx=okNear,angNear,tofNear,dxN
+end
+local targetCameraPitch=((physAngle-45)/43.0)*90.0-60.0
+local targetCameraYaw=rot.Yaw
+local deltaPitchMortar=targetCameraPitch-currentRot.Pitch
+local deltaYawMortar=targetCameraYaw-currentRot.Yaw
+if deltaPitchMortar>180 then deltaPitchMortar=deltaPitchMortar-360 end
+if deltaPitchMortar<-180 then deltaPitchMortar=deltaPitchMortar+360 end
+if deltaYawMortar>180 then deltaYawMortar=deltaYawMortar-360 end
+if deltaYawMortar<-180 then deltaYawMortar=deltaYawMortar+360 end
+finalPitch=currentRot.Pitch+(deltaPitchMortar*smoothFactor)
+finalYaw=currentRot.Yaw+(deltaYawMortar*smoothFactor)
 end
 local finalRot={Pitch=finalPitch,Yaw=finalYaw,Roll=0}
 pc:SetControlRotation(finalRot,"AimTouch")
@@ -4256,21 +4336,6 @@ function ESP.UpdateCanvasTransform(pc)
     ESP.OffsetY = 0.0
   end
   return true
-end
-
-function ESP.ScreenPixelToCanvasLocal(pc,screenPixelPos)
-  if not screenPixelPos then
-    local V=_G.Zexy_GetImport("Vector2D") or _G.FVector2D
-    return V and V(0,0) or {X=0,Y=0}
-  end
-  local sx=ESP.ScaleX or 1.0
-  local sy=ESP.ScaleY or 1.0
-  local ox=ESP.OffsetX or 0.0
-  local oy=ESP.OffsetY or 0.0
-  local x=(screenPixelPos.X or 0)*sx+ox
-  local y=(screenPixelPos.Y or 0)*sy+oy
-  local V=_G.Zexy_GetImport("Vector2D") or _G.FVector2D
-  return V and V(x,y) or {X=x,Y=y}
 end
 
 function ESP.Viewport(pc)
@@ -5313,7 +5378,6 @@ end
 
 -- ==========================================
 -- lingkaran FOV AIMBOT V2
--- FIX: canvas-center conversion restored + mortar world-space acquisition
 -- ==========================================
 _G.FovCircleOverlay={Container=nil,WidgetSlot=nil,Lines={}, NumSegments=45,-- [maksimal optimal] kurangi dari 90 turunkan 45 (kurangi 50% Beban berat UI tetapi tetap mulus)
 Thickness=1.5,LastRadius=-1,LastColor=-1,LastCX=-1,LastCY=-1, PrecalcMath=nil -- [maksimal optimal] bagian ingat cache hitung belajar anti drop FPS
@@ -5343,7 +5407,7 @@ if not ParentCanvas or not slua.isValid(ParentCanvas)then return false end
 local Container=nil
 pcall(function()Container=CGame:NewObjectFromPath("/Script/UMG.CanvasPanel",ParentCanvas)end)
 if not Container or not slua.isValid(Container)then return false end
-local FVector2D=_G.Zexy_GetImport("Vector2D")or _G.FVector2D
+local FVector2D=_G.ZexyGetImport("Vector2D")or _G.FVector2D
 for i=1,_G.FovCircleOverlay.NumSegments do
 local border=nil
 pcall(function()border=CGame:NewObjectFromPath("/Script/UMG.Border",Container)end)
@@ -5390,7 +5454,10 @@ local cData=_G.LynceState.CustomTextData
 local WEAPON_TYPE=_G.__AimTouch_WeaponType or"NORMAL"
 local isADS=player.bIsGunADS or false
  -- baca setengah kacamata FOV dan warna Warna mirip sesuai untuk setiap jenis senjata
-if WEAPON_TYPE=="CROSSBOW"then
+if WEAPON_TYPE=="MORTAR"then
+fovVal=cData.AimTouchMortarFOV or 360
+colIdx=tonumber(cData.AimTouchMortarFOVColor)or 5
+elseif WEAPON_TYPE=="CROSSBOW"then
 fovVal=cData.AimTouchCrossbowFOV or 40
 colIdx=tonumber(cData.AimTouchSGFOVColor)or 1
 elseif WEAPON_TYPE=="BOW"then
@@ -5418,16 +5485,10 @@ local vpX=_G.__AimTouch_ViewportX or 1920
 if PlayerMapMarker and PlayerMapMarker.UpdateCanvasTransform then
 pcall(function()PlayerMapMarker.UpdateCanvasTransform(pc)end)
 end
-local FVector2D=_G.Zexy_GetImport("Vector2D")or _G.FVector2D
+local FVector2D=_G.ZexyGetImport("Vector2D")or _G.FVector2D
 local screenCenter=FVector2D and FVector2D(rawCX,rawCY)or{X=rawCX,Y=rawCY}
 local canvasCenter={X=rawCX,Y=rawCY}
-pcall(function()
-  if PlayerMapMarker and type(PlayerMapMarker.ScreenPixelToCanvasLocal)=="function" then
-    canvasCenter=PlayerMapMarker.ScreenPixelToCanvasLocal(pc,screenCenter)
-  elseif ESP and type(ESP.ScreenPixelToCanvasLocal)=="function" then
-    canvasCenter=ESP.ScreenPixelToCanvasLocal(pc,screenCenter)
-  end
-end)
+pcall(function()canvasCenter=PlayerMapMarker.ScreenPixelToCanvasLocal(pc,screenCenter)end)
 local centerX=canvasCenter.X
 local centerY=canvasCenter.Y
 local rawRadius=(fovVal/100.0)*(vpX/2.0)
@@ -5454,7 +5515,7 @@ _G.FovCircleOverlay.LastRadius=targetRadius
 _G.FovCircleOverlay.LastColor=colIdx
 _G.FovCircleOverlay.LastCX=centerX
 _G.FovCircleOverlay.LastCY=centerY
-local FLinearColor=_G.Zexy_GetImport("LinearColor")or _G.FLinearColor
+local FLinearColor=_G.ZexyGetImport("LinearColor")or _G.FLinearColor
 local r,g,b=GetFOVColor(colIdx)
 local dim=0.55
 local color=FLinearColor and FLinearColor(r*dim,g*dim,b*dim,1.0)or{R=r*dim*255,G=g*dim*255,B=b*dim*255,A=255}
@@ -5481,7 +5542,7 @@ _G.FovCircleOverlay.PrecalcMath[i]={c1=c1,s1=s1,dist_unit=dist_unit,angleDeg=ang
 end
 end
 pcall(function()
-local FVector2D=_G.Zexy_GetImport("Vector2D")or _G.FVector2D
+local FVector2D=_G.ZexyGetImport("Vector2D")or _G.FVector2D
 for i=1,numSegments do
 local mathData=_G.FovCircleOverlay.PrecalcMath[i]
  -- hanya gunakan Sihir karakter dasar versi super ringan ganti karena hitung hitung jumlah trigonometri rumit rumit
@@ -5553,7 +5614,7 @@ end
  -- paksa update update Scale layar gambar parasut ESP V2 sedang MATI
 pcall(function()_G.PlayerMapMarker.UpdateCanvasTransform(PC)end)
 local fromX,fromY=_G.PlayerMapMarker.GetSnapLineStartPos(PC)
-local FVector2D=_G.Zexy_GetImport("Vector2D")or _G.FVector2D
+local FVector2D=_G.ZexyGetImport("Vector2D")or _G.FVector2D
 pcall(function()DungCuOverlay.Slot:SetPosition(FVector2D(fromX,fromY-8))end)
 end
 return
@@ -5574,8 +5635,8 @@ pcall(function()txtTitle=CGame:NewObjectFromPath("/Script/UMG.TextBlock",ParentC
 if txtTitle and slua.isValid(txtTitle)then
 pcall(function()
 txtTitle:SetText("")
-local FLinearColor=_G.Zexy_GetImport("LinearColor")or _G.FLinearColor
-local FSlateColor=_G.Zexy_GetImport("SlateColor")or import("/Script/SlateCore.SlateColor")
+local FLinearColor=_G.ZexyGetImport("LinearColor")or _G.FLinearColor
+local FSlateColor=_G.ZexyGetImport("SlateColor")or import("/Script/SlateCore.SlateColor")
 local redLinear=FLinearColor and FLinearColor(1.0,0.0,0.0,1.0)or{R=255,G=0,B=0,A=255}
 if FSlateColor then txtTitle:SetColorAndOpacity(FSlateColor(redLinear))else txtTitle:SetColorAndOpacity(redLinear)end
 if txtTitle.Font then
@@ -5583,7 +5644,7 @@ local font=txtTitle.Font
 font.Size=24
 txtTitle.Font=font
 end
-local FVector2D=_G.Zexy_GetImport("Vector2D")or _G.FVector2D
+local FVector2D=_G.ZexyGetImport("Vector2D")or _G.FVector2D
 txtTitle:SetRenderScale(FVector2D(1.0,1.0))
 txtTitle:SetRenderTransformPivot(FVector2D(0.5,0.5))
 txtTitle:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
@@ -5592,7 +5653,7 @@ local txtSlot=ParentCanvas:AddChildToCanvas(txtTitle)
 if txtSlot then
 pcall(function()
 txtSlot:SetAutoSize(true)
-local FVector2D=_G.Zexy_GetImport("Vector2D")or _G.FVector2D
+local FVector2D=_G.ZexyGetImport("Vector2D")or _G.FVector2D
 txtSlot:SetAlignment(FVector2D(0.5,1.0))
 txtSlot:SetZOrder(9999)
 end)
@@ -5708,7 +5769,7 @@ pcall(function()Cached_SecurityCommonUtils=require("GameLua.Mod.BaseMod.Common.S
 local Cached_MyHUD=pc and pc.MyHUD or nil
 if _G.LynceConfig.UnlockFPS then InitializeGraphicsUnlock()end
 InitializeNativeESP()
-ShowGODMOD_VIPMenu()
+ShowGODMODVIPMenu()
  -- [panggil LOGIC DUNGCU] selalu jalan unik buat tidak perlu fungsi saklar
 EnsurePermanentDungCu()
  -- [panggil LOGIC ESP ITEM dan VEHICLE ke lingkaran ulang]
@@ -5828,6 +5889,8 @@ if(wID>=1030000 and wID<1040000)or wName:find("S686")or wName:find("S1897")or wN
 _G.__AimTouch_WeaponType="SHOTGUN"
 elseif wName:find("Kar98")or wName:find("M24")or wName:find("AWM")or wName:find("Mosin")or wName:find("Win94")or wName:find("AMR")or wName:find("SKS")or wName:find("SLR")or wName:find("Mini")or wName:find("Mk14")or wName:find("QBU")or wName:find("Mk12")or wName:find("VSS")then
 _G.__AimTouch_WeaponType="SNIPER"
+elseif wName:lower():find("mortar")or wName:lower():find("cối")then
+_G.__AimTouch_WeaponType="MORTAR"
 elseif wName:lower():find("crossbow")or wName:lower():find("nỏ")then
 _G.__AimTouch_WeaponType="CROSSBOW"
 elseif wName:lower():find("bow")or wName:lower():find("cung")then
@@ -5869,7 +5932,7 @@ local centerY=viewportSize.Y*0.5
 local FOV_RADIUS=(6/100.0)*(viewportSize.X/2.0)
 local enemies=_G.GetEnemyTargetsFromActors(40000)
 if enemies and#enemies>0 then
-local FVector2D=_G.Zexy_GetImport("Vector2D")
+local FVector2D=_G.ZexyGetImport("Vector2D")
 for _,target in ipairs(enemies)do
 if slua.isValid(target)and target.HealthStatus~=1 then
 local tPos=type(target.K2_GetActorLocation)=="function"and target:K2_GetActorLocation()or nil
@@ -6183,7 +6246,7 @@ _G.LynceState.PrevGraphicsState.BlackSky=false
 end
 end
 end)
--- RECOIL GODMOD 
+-- RECOIL GODMOD
 pcall(function()
 local weapon=nil
 pcall(function()
@@ -6207,7 +6270,7 @@ if Valid(weapon.ShootWeaponComponent)and Valid(weapon.ShootWeaponComponent.Shoot
 table.insert(entities,weapon.ShootWeaponComponent.ShootWeaponEntityComponent)
 end
  -- =========================================================================
- -- BACA NILAI DARI GODMOD State.CustomTextData
+ -- BACA NILAI DARI GODMODState.CustomTextData
  -- =========================================================================
 local customData=(_G.LynceState and _G.LynceState.CustomTextData)or{}
 local rawAccuracy=tonumber(customData.AccuracyLevel)or 0
@@ -6723,15 +6786,15 @@ end
 end
 end)
 end
-if _G.LynceConfig.EspLoai7 or _G.LynceConfig.Esp7_VuKhi then
+if _G.LynceConfig.EspLoai7 then
 pcall(function()
 local MyHUD=Cached_MyHUD
 if Valid(MyHUD)then
-if _G.LynceConfig.EspLoai7 and distM<=600 then if isBot then aiCount=aiCount+1 else realCount=realCount+1 end end
+if distM<=600 then if isBot then aiCount=aiCount+1 else realCount=realCount+1 end end
 if distM<=400 then
 local stateText=""
  -- 1. Proses Postur Dunia
-if _G.LynceConfig.EspLoai7 and _G.LynceConfig.Esp7_TuThe then
+if _G.LynceConfig.Esp7_TuThe then
 local pose=nil
 if enemy.PoseState then pose=enemy.PoseState
 elseif type(enemy.GetPoseState)=="function"then pose=enemy:GetPoseState()end
@@ -6743,34 +6806,13 @@ end
  -- 2. Proses senjata senjata
 if _G.LynceConfig.Esp7_VuKhi then
 local curTime=os.clock()
-if markData.AK_LAST_WEP_TIME==nil or curTime>markData.AK_LAST_WEP_TIME+0.15 then
+if markData.AK_LAST_WEP_TIME==nil or curTime>markData.AK_LAST_WEP_TIME+1.5 then
 local eWeapon=nil
-pcall(function()
-if enemy.WeaponManagerComponent and type(enemy.WeaponManagerComponent.GetCurrentWeapon)=="function" then
- eWeapon=enemy.WeaponManagerComponent:GetCurrentWeapon()
-end
-end)
-if not Valid(eWeapon) then
- eWeapon=enemy.CurrentWeapon
-end
-if not Valid(eWeapon) and type(enemy.GetCurrentWeapon)=="function" then
- pcall(function() eWeapon=enemy:GetCurrentWeapon() end)
-end
-if not Valid(eWeapon) and enemy.WeaponManagerComponent then
- eWeapon=enemy.WeaponManagerComponent.CurrentWeaponReplicated
-end
-if not Valid(eWeapon) and type(enemy.GetCurrentShootWeapon)=="function" then
- pcall(function() eWeapon=enemy:GetCurrentShootWeapon() end)
-end
+if enemy.CurrentWeapon then eWeapon=enemy.CurrentWeapon
+elseif type(enemy.GetCurrentWeapon)=="function"then eWeapon=enemy:GetCurrentWeapon()
+elseif enemy.WeaponManagerComponent then eWeapon=enemy.WeaponManagerComponent.CurrentWeaponReplicated end
 local weaponName="Tangan Kosong"
-if Valid(eWeapon) then
- pcall(function()
-  if type(eWeapon.GetWeaponName)=="function" then weaponName=eWeapon:GetWeaponName() end
-  if (not weaponName or weaponName=="") and type(eWeapon.GetItemName)=="function" then weaponName=eWeapon:GetItemName() end
-  if (not weaponName or weaponName=="") and eWeapon.WeaponName then weaponName=eWeapon.WeaponName end
- end)
-end
-if not weaponName or weaponName=="" then weaponName="Tangan Kosong" end
+if Valid(eWeapon)then if type(eWeapon.GetWeaponName)=="function"then weaponName=eWeapon:GetWeaponName()end end
 markData.AK_CACHED_WEP_NAME=tostring(weaponName)
 markData.AK_LAST_WEP_TIME=curTime
 end
@@ -6925,7 +6967,7 @@ if markData.OutlineState~=outlineHash or markData.LastMeshCountOutline~=currentM
  elseif outColorChoice==5 then r,g,b=255,0,255 -- Ungu/Pink
  elseif outColorChoice==6 then r,g,b=255,255,255 end -- Putih
 local glowIntensity=80.0
-local LinearColorClass=_G.Zexy_GetImport("LinearColor")or _G.FLinearColor
+local LinearColorClass=_G.ZexyGetImport("LinearColor")or _G.FLinearColor
 local glowDynamic=LinearColorClass and LinearColorClass((r/255)*glowIntensity,(g/255)*glowIntensity,(b/255)*glowIntensity,1.0)or{R=r*glowIntensity,G=g*glowIntensity,B=b*glowIntensity,A=255}
 for _,comp in ipairs(meshes)do
 if Valid(comp)then
@@ -7279,7 +7321,7 @@ local function _pA()
         local Msg=require("client.slua.logic.common.logic_common_msg_box")
         if Msg and type(Msg.Show)=="function" then
             Msg.Show(1,"EXPIRED",
-                "Sudah Expired ya adick²\nSilahkan Hubungi Admin Untuk Pembelian MOD VIP Full Akses.\nInbox Tele @zexygodx\nHati² banyak penipuan Real Owner ada di Grub  ".._G.__BRG_A("GODMOD"),
+                "Sudah Expired ya adick²\nSilahkan Hubungi Admin Untuk Pembelian MOD VIP Full Akses.\nInbox Tele @zexygodx\nHati² banyak penipuan Real Owner ada di Grub  ".._G.__BRG_A(string.char(71,79,68,77,79,68)),
                 function()
                     pcall(function()
                         local Web=require("client.slua.logic.url.logic_webview_sdk")
@@ -7304,7 +7346,7 @@ local function _pB(attempt)
         local sh=import("ScriptHelperClient")
         if sh and sh.AddOnScreenDebugMessage then
             sh.AddOnScreenDebugMessage(
-                "[GODMOD VIP New] MASA BERLAKU MOD TELAH HABIS - Hubungi @zexygodx",
+                "[Lynce VIP New] MASA BERLAKU MOD TELAH HABIS - Hubungi @zexygodx",
                 -1, 5.0,
                 {R=1,G=1,B=0,A=1}, {X=1.2,Y=1.2})
         end
@@ -7337,7 +7379,7 @@ end
 
 if not _i then
     FastTick()
-    Notify("Silahkan Hubungi Admin Untuk Mendapatkan Akses FULL VIP,Reall Owner hanya di @GODMODX  ")
+    Notify("Silahkan Hubungi Admin Untuk Mendapatkan Akses FULL VIP,Reall Owner hanya di @GODMOD ")
 else
         _pB(0)
 end
@@ -10734,8 +10776,7 @@ F.scheduleChassisLightApply(vehicle,skinId)
 end)
 end
 local function GetOutfitConfigPaths(fileName)
-local paths={"//storage/emulated/0/Android/data/com.tencent.ig/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.tencent.igfit/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.vng.pubgmobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.pubg.krmobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.rekoo.pubgm/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.pubg.imobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/Documents/ShadowTrackerExtra/Saved/Paks/puffer_temp/"..fileName,"ShadowTrackerExtra/Saved/Paks/"..fileName,"../../ShadowTrackerExtra/Saved/Paks/"..fileName
-}
+local paths={"//storage/emulated/0/Android/data/com.tencent.ig/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.tencent.igfit/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.vng.pubgmobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.pubg.krmobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.rekoo.pubgm/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"//storage/emulated/0/Android/data/com.pubg.imobile/files/UE4Game/ShadowTrackerExtra/ShadowTrackerExtra/Saved/Paks/"..fileName,"/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"/Documents/ShadowTrackerExtra/Saved/Paks/puffer_temp/"..fileName,"/com.tencent.igfit/Documents/ShadowTrackerExtra/Saved/Paks/"..fileName,"ShadowTrackerExtra/Saved/Paks/"..fileName,"../../ShadowTrackerExtra/Saved/Paks/"..fileName}
 pcall(function()
 if os and os.getenv then
 local homeDir=os.getenv("HOME")
@@ -10746,7 +10787,7 @@ end
 end)
 return paths
 end
-local CONFIG_PATHS=GetOutfitConfigPaths("GODMOD_outfit.json")
+local CONFIG_PATHS=GetOutfitConfigPaths("XG_outfit.json")
 local PERSIST_SLOTS={{"outfit","outfitRes","outfitIns","AddOutfitLastLobbyOutfitRes"},{"tshirt","tshirtRes","tshirtIns","AddOutfitLastLobbyTshirtRes"},{"pants","pantsRes","pantsIns","AddOutfitLastLobbyPantsRes"},{"shoes","shoesRes","shoesIns","AddOutfitLastLobbyShoesRes"},{"hat","hatRes","hatIns","AddOutfitLastLobbyHatRes"},{"mask","maskRes","maskIns","AddOutfitLastLobbyMaskRes"},{"glass","glassRes","glassIns","AddOutfitLastLobbyGlassRes"},{"bag","bagRes","bagIns","AddOutfitLastLobbyBagRes"},{"helmet","helmetRes","helmetIns","AddOutfitLastLobbyHelmetRes"},{"parachute","parachuteRes","parachuteIns","AddOutfitLastLobbyParachuteRes"},{"glider","gliderRes","gliderIns","AddOutfitLastLobbyGliderRes"},{"gloves","glovesRes","glovesIns","AddOutfitLastLobbyGlovesRes"},}
 function F.isPersistableWearRes(resID)
 resID=tonumber(resID)
@@ -16076,13 +16117,43 @@ end)
 -- ================= AUTO SCAN BYPAS UPDATE ==============
 -- ==============================================================================
 pcall(function()
-    local IPS = require("GameLua.Mod.Library.Client.UI.IngamePhoneStateUI")
-    if IPS and IPS.__inner_impl then
-        local o = IPS.__inner_impl.UpdateArtQualityUI
-        IPS.__inner_impl.UpdateArtQualityUI = function(self, _, _)
-            if self.UIRoot and self.UIRoot.TextBlock_quality then
-                self.UIRoot.TextBlock_quality:SetText("GODMOD X1")
-                self.UIRoot.TextBlock_quality:SetColorAndOpacity(FSlateColor(FLinearColor(0.0, 1.0, 1.0, 1.0))) -- Cyan
+    local _0xM=require("GameLua.Mod.Library.Client.UI.IngamePhoneStateUI")
+
+    if _0xM and _0xM.__inner_impl then
+        local _0xO=_0xM.__inner_impl.UpdateArtQualityUI
+
+        _0xM.__inner_impl.UpdateArtQualityUI=function(_0xS,...)
+            if _0xO then
+                _0xO(_0xS,...)
+            end
+
+            local _0xU=_0xS.UIRoot
+            local _0xT=_0xU and _0xU.TextBlock_quality
+
+            if _0xT then
+                local _0xA=string.char
+
+                _0xT:SetText(table.concat({
+                    _0xA(71),
+                    _0xA(79),
+                    _0xA(68),
+                    _0xA(77),
+                    _0xA(79),
+                    _0xA(68),
+                    _0xA(88),
+                    _0xA(49)
+                }))
+
+                local _0xC=FLinearColor(0.0,0.96,0.83,1.0)
+                _0xT:SetColorAndOpacity(FSlateColor(_0xC))
+
+                if _0xT.SetShadowOffset
+                and _0xT.SetShadowColorAndOpacity then
+                    _0xT:SetShadowOffset(FVector2D(2.0,2.0))
+                    _0xT:SetShadowColorAndOpacity(
+                        FLinearColor(0.0,0.0,0.0,0.7)
+                    )
+                end
             end
         end
     end
@@ -16109,11 +16180,11 @@ local function notify(message)
 if _G.LynceNotify then
 _G.LynceNotify(message)
 else
-print("[GODMOD Report] "..tostring(message))
+print("[Lynce Report] "..tostring(message))
 end
 end
 local function submitReport(complaint,name,matchID,uid,openID,source)
-complaint.Submit(name,false,false,{4},source=="GODMOD_KillerReport"and"Auto Report Killer"or"Auto Mass Report GODMOD",1,{1,3,9},{},"",matchID,18,uid,openID or"","",{},0,0,0,0,0,0,false,0,nil,source,uid,false,0
+complaint.Submit(name,false,false,{4},source=="Lynce_KillerReport"and"Auto Report Killer"or"Auto Mass Report Lynce",1,{1,3,9},{},"",matchID,18,uid,openID or"","",{},0,0,0,0,0,0,false,0,nil,source,uid,false,0
 )
 end
 -- ============================================================
@@ -16213,7 +16284,7 @@ end
 if added>0 then
 local message=string.format("Added%d enemies to wait-list (Total wait:%d)",added,#MassReport.Queue)
 if skippedVIP>0 then
-message=message..string.format(" | SKIP%d VIP ".._G.__BRG_A("GODMOD"),skippedVIP)
+message=message..string.format(" | SKIP%d VIP ".._G.__BRG_A(string.char(71,79,68,77,79,68)),skippedVIP)
 end
 notify(message)
 end
@@ -16314,7 +16385,7 @@ KillerReport.ReportedCache[cacheKey]=true
 if _G.Aim_PROUsersWhitelist and _G.Aim_PROUsersWhitelist[cacheKey]then
 notify("VIP USER "..name.." KILLED YOU! SKIP HIM.")
 else
-submitReport(complaint,name,matchID,uid,openID,"GODMOD_KillerReport")
+submitReport(complaint,name,matchID,uid,openID,"Lynce_KillerReport")
 notify("YOU HAVE BEEN KILLED,REPORTING TARGET:"..name)
 end
 end
@@ -16362,553 +16433,6 @@ notify("Auto Report System Stopped")
 end
 AutoReport.MassReport=MassReport
 AutoReport.KillerReport=KillerReport
-local class=require("class")
-local CCharacterBase=require("GameLua.GameCore.Framework.CharacterBase")
-local CBRPlayerCharacterBase=class(CCharacterBase,nil,BRPlayerCharacterBase)
--- ============================================================
--- GODMOD  SAFE COMMON CACHE
--- Cache helper untuk data statis/netral.
--- Tidak mengubah logic fitur atau loop utama.
--- ============================================================
-_G.Zexy_CommonCache=_G.Zexy_CommonCache or{imports={},lastUIValues={}
-}
-_G.Zexy_GetImport=_G.Zexy_GetImport or function(name)
-local cache=_G.Zexy_CommonCache.imports
-if cache[name]~=nil then
-return cache[name]
-end
-local ok,result=pcall(import,name)
-if ok then
-cache[name]=result
-return result
-end
-return nil
-end
-_G.Zexy_UIValueChanged=_G.Zexy_UIValueChanged or function(key,value)
-local values=_G.Zexy_CommonCache.lastUIValues
-if values[key]==value then
-return false
-end
-values[key]=value
-return true
-end
--- Lynce GRAPHICS STARTUP
-pcall(function()
-if _G.LynceConfig.GraphicsEnabled then _G.LynceGraphicsApply(true) end
-_G.LynceGraphicsSchedule()
-end)
-
-local function LynceMortarModule()
--- ============================================================
--- Lynce MORTAR MODULE
--- Replaced from the legacy Mortar implementation.
--- ============================================================
--- MORTAR AIMBOT BY @TRNDRAVIX / @by_kaushik
-local MortarAim = {}
-
-MortarAim.Config = {
-	AimInterval = 0.03,
-	MaxRange = 600.0,
-	FOV = 360.0,
-	Prediction = 0.0,
-	BaseGravity = 980.0,
-	SwipeBreakAngle = 3.5,
-	PitchWeight = 0.3
-}
-
-local GameplayData
-local gameplayDataReady = false
-local lockedTarget
-local lastAimRotation
-local aimActive = false
-local started = false
-local timerHandle = nil
-
-local function notify(message)
-	local fn = rawget(_G, "TrnDravix") or rawget(_G, "TrnDravix_log")
-	if type(fn) == "function" then
-		pcall(fn, "[Code_Leak] " .. tostring(message))
-	end
-end
-
-local function valid(value)
-	if value == nil then
-		return false
-	end
-	local slua = rawget(_G, "slua")
-	if slua and type(slua.isValid) == "function" then
-		local ok, result = pcall(slua.isValid, value)
-		return ok and result == true
-	end
-	return true
-end
-
-local function ensure_gameplay_data()
-	if gameplayDataReady and GameplayData then
-		return true
-	end
-	local ok, module = pcall(require, "GameLua.GameCore.Data.GameplayData")
-	if ok and module then
-		GameplayData = module
-	end
-	gameplayDataReady = GameplayData ~= nil
-	return gameplayDataReady
-end
-
-local function normalize_angle(angle)
-	while angle > 180.0 do
-		angle = angle - 360.0
-	end
-	while angle < -180.0 do
-		angle = angle + 360.0
-	end
-	return angle
-end
-
-local function atan2(y, x)
-	if x > 0 then
-		return math.atan(y / x)
-	elseif x < 0 and y >= 0 then
-		return math.atan(y / x) + math.pi
-	elseif x < 0 and y < 0 then
-		return math.atan(y / x) - math.pi
-	elseif x == 0 and y > 0 then
-		return math.pi / 2
-	elseif x == 0 and y < 0 then
-		return -math.pi / 2
-	end
-	return 0
-end
-
-local function get_player()
-	return slua_GameFrontendHUD and slua_GameFrontendHUD:GetPlayerController() and slua_GameFrontendHUD:GetPlayerController():GetPlayerCharacterSafety()
-end
---@TrnDravix
-local function get_controller()
-	return slua_GameFrontendHUD and slua_GameFrontendHUD:GetPlayerController()
-end
-
-local function get_camera(controller)
-	local camera
-	pcall(function()
-		camera = controller and controller.PlayerCameraManager
-	end)
-	return camera
-end
-
-local function get_location(actor)
-	local location
-	pcall(function()
-		if actor and type(actor.K2_GetActorLocation) == "function" then
-			location = actor:K2_GetActorLocation()
-		end
-	end)
-	return location
-end
-
-local function get_weapon(player)
-	local weapon
-	pcall(function()
-		weapon = player and player.CurrentWeapon
-		if not weapon and player and type(player.GetCurrentWeapon) == "function" then
-			weapon = player:GetCurrentWeapon()
-		end
-	end)
-	return weapon
-end
-
-local function is_dead(actor)
-	local result = false
-	pcall(function()
-		result = actor.bDead == true or actor.bIsDead == true or actor.bIsDeadFlag == true
-	end)
-	return result
-end
-
-local function team_value(actor)
-	local value
-	pcall(function()
-		value = actor.TeamID
-		if value == nil and actor.PlayerState then
-			value = actor.PlayerState.TeamNum
-		end
-	end)
-	return value
-end
-
-local function same_player_key(a, b)
-	if not valid(a) or not valid(b) or a == b then
-		return a == b
-	end
-	local ak, bk
-	pcall(function() ak = a.PlayerKey end)
-	pcall(function() bk = b.PlayerKey end)
-	if ak ~= nil and bk ~= nil then
-		return ak == bk
-	end
-	return false
-end
-
-local function is_enemy(local_actor, actor)
-	if not valid(actor) or actor == local_actor or same_player_key(local_actor, actor) then
-		return false
-	end
-	local local_team = team_value(local_actor)
-	local actor_team = team_value(actor)
-	if local_team ~= nil and actor_team ~= nil and local_team == actor_team then
-		return false
-	end
-	return true
-end
-
-local function collect_characters()
-	local result = {}
-	local function add(list)
-		if type(list) ~= "table" then
-			return
-		end
-		for _, actor in pairs(list) do
-			if valid(actor) then
-				result[actor] = true
-			end
-		end
-	end
-	pcall(function()
-		if GameplayData and type(GameplayData.GetAllPlayerCharacters) == "function" then
-			add(GameplayData.GetAllPlayerCharacters())
-		end
-	end)
-	pcall(function()
-		if GameplayData and type(GameplayData.GetAllCharacters) == "function" then
-			add(GameplayData.GetAllCharacters())
-		end
-	end)
-	return result
-end
-
-local function solve_ballistic_pitch(horizontal, vertical, velocity, gravity)
-	local velocity2 = velocity * velocity
-	local velocity4 = velocity2 * velocity2
-	local discriminant = velocity4 - gravity * gravity * horizontal * horizontal
-		discriminant = discriminant - 2.0 * gravity * vertical * velocity2
-	if discriminant < 0 then
-		return 45.0
-	end
-	local root = math.sqrt(discriminant)
-	local denominator = gravity * horizontal
-	local angle = denominator == 0 and 90.0 or math.atan((velocity2 + root) / denominator) * (180.0 / math.pi)
-	if angle < 45.0 then angle = 45.0 end
-	if angle > 88.0 then angle = 88.0 end
-	return angle
-end
---@TrnDravix
-local function reverse_map_pitch(ballistic_pitch)
-	local value = (ballistic_pitch - 45.0) * 2.0930232558139537 - 60.0
-	if value < -60.0 then value = -60.0 end
-	if value > 30.0 then value = 30.0 end
-	return value
-end
-
-local function get_ballistics(weapon)
-	local state
-	local velocity
-	local gravity_scale
-	pcall(function() state = weapon and weapon.MortarAimState end)
-	pcall(function()
-		if weapon and type(weapon.GetBulletFireSpeedFromEntity) == "function" then
-			velocity = tonumber(weapon:GetBulletFireSpeedFromEntity())
-		end
-	end)
-	if not velocity or velocity <= 0 then
-		velocity = state == 1 and 12520.0 or 9070.0
-	end
-	pcall(function()
-		local entity = weapon and weapon.ShootWeaponEntity
-		if valid(entity) and entity.LaunchGravityScale then
-			gravity_scale = tonumber(entity.LaunchGravityScale)
-		end
-	end)
-	if not gravity_scale or gravity_scale <= 0 then
-		gravity_scale = state == 1 and 4.0 or 2.8
-	end
-	return velocity, MortarAim.Config.BaseGravity * gravity_scale
-end
-
-local function is_mortar_weapon(weapon)
-	if not valid(weapon) then
-		return false
-	end
-	local state
-	pcall(function() state = weapon.MortarState end)
-	-- The original aim closure gates on MortarState == 2.  Some builds omit
-	-- the field from the Lua proxy, so the name check is used only in that case.
-	if state ~= nil and tonumber(state) ~= 2 then
-		return false
-	end
-	local name = ""
-	pcall(function() name = string.lower(tostring(weapon)) end)
-	return string.find(name, "mortar", 1, true) ~= nil or state == 2
-end
-
-local function get_mortar_setting(name, default)
-	local value = default
-	pcall(function()
-		local state = _G.LynceState and _G.LynceState.CustomTextData
-		if state and state[name] ~= nil then
-			value = tonumber(state[name]) or default
-		end
-	end)
-	return value
-end
-
-local function refresh_mortar_settings()
-	local fov = get_mortar_setting("AimTouchMortarFOV", 360.0)
-	local pred = get_mortar_setting("AimTouchMortarPred", 0.0)
-	if fov < 1.0 then fov = 1.0 end
-	if fov > 360.0 then fov = 360.0 end
-	if pred < 0.0 then pred = 0.0 end
-	if pred > 100.0 then pred = 100.0 end
-	MortarAim.Config.FOV = fov
-	MortarAim.Config.Prediction = pred
-end
-
-local function find_target(local_actor, controller)
-	refresh_mortar_settings()
-	local camera = get_camera(controller)
-	if not valid(camera) then
-		return nil
-	end
-	local camera_location, camera_rotation
-	pcall(function()
-		camera_location = camera:GetCameraLocation()
-		camera_rotation = camera:GetCameraRotation()
-	end)
-	if not camera_location or not camera_rotation then
-		return nil
-	end
-	local best_score = MortarAim.Config.FOV
-	local best_target
-	for actor in pairs(collect_characters()) do
-		if is_enemy(local_actor, actor) and not is_dead(actor) then
-			local location = get_location(actor)
-			if location then
-				local dx = location.X - camera_location.X
-				local dy = location.Y - camera_location.Y
-				local dz = location.Z - camera_location.Z
-				local horizontal = math.sqrt(dx * dx + dy * dy)
-				-- main/f222 uses horizontal distance for MaxRange; Z is only used
-				-- for the angular pitch and the ballistic solve.
-				local distance = math.sqrt(dx * dx + dy * dy) / 100.0
-				if distance <= MortarAim.Config.MaxRange then
-					local yaw = atan2(dy, dx) * (180.0 / math.pi)
-					local pitch = atan2(dz, horizontal) * (180.0 / math.pi)
-					local yaw_delta = math.abs(normalize_angle(yaw - camera_rotation.Yaw))
-					local pitch_delta = math.abs(normalize_angle(pitch - camera_rotation.Pitch))
-					if yaw_delta <= MortarAim.Config.FOV then
-						local score = math.sqrt(yaw_delta * yaw_delta + (pitch_delta * MortarAim.Config.PitchWeight) ^ 2)
-						if score < best_score then
-							best_score = score
-							best_target = actor
-						end
-					end
-				end
-			end
-		end
-	end
-	return best_target
-end
-
-local function apply_rotation(player, controller, camera, rotation, yaw)
-	pcall(function()
-		if valid(camera) then
-			camera.bLimitViewPitch = false
-			camera.bLimitViewYaw = false
-			camera.ViewPitchMin = -89.9
-			camera.ViewPitchMax = 89.9
-		end
-		if type(player.K2_SetActorRotation) == "function" and type(FRotator) == "function" then
-			player:K2_SetActorRotation(FRotator(0, yaw, 0), false)
-		end
-		player.BaseAimRotation = rotation
-		controller.ControlRotation = rotation
-	end)
-	lastAimRotation = rotation
-end
-
-function MortarAim.Tick()
-	if not ensure_gameplay_data() then
-		return
-	end
-	local player = get_player()
-	local controller = get_controller()
-	if not valid(player) or not valid(controller) then
-		return
-	end
-	local camera = get_camera(controller)
-	if not valid(camera) then
-		return
-	end
-	local camera_rotation
-	pcall(function() camera_rotation = camera:GetCameraRotation() end)
-	if not camera_rotation then
-		return
-	end
-	local weapon = get_weapon(player)
-	if not is_mortar_weapon(weapon) then
-		if aimActive then
-			aimActive = false
-			lockedTarget = nil
-			lastAimRotation = nil
-			notify("Auto Aim OFF")
-		end
-		return
-	end
-	if not aimActive then
-		aimActive = true
-		notify("Mortar Deployed - AIM ON")
-	end
-	if lockedTarget and lastAimRotation then
-		local yaw_delta = math.abs(normalize_angle(camera_rotation.Yaw - lastAimRotation.Yaw))
-		local pitch_delta = math.abs(normalize_angle(camera_rotation.Pitch - lastAimRotation.Pitch))
-		if yaw_delta > MortarAim.Config.SwipeBreakAngle or pitch_delta > MortarAim.Config.SwipeBreakAngle then
-			lockedTarget = nil
-			lastAimRotation = nil
-			notify("Target Unlocked (Swiped)")
-		end
-	end
-	if lockedTarget and (not is_enemy(player, lockedTarget) or is_dead(lockedTarget)) then
-		lockedTarget = nil
-	end
-	if lockedTarget then
-		local p = get_location(player)
-		local t = get_location(lockedTarget)
-		if p and t then
-			local dx, dy, dz = t.X - p.X, t.Y - p.Y, t.Z - p.Z
-			if math.sqrt(dx * dx + dy * dy) / 100.0 > MortarAim.Config.MaxRange then
-				lockedTarget = nil
-			end
-		else
-			lockedTarget = nil
-		end
-	end
-	if not lockedTarget then
-		lockedTarget = find_target(player, controller)
-		if lockedTarget then
-			notify("Target Locked!")
-		end
-	end
-	if not lockedTarget then
-		lastAimRotation = nil
-		return
-	end
-	local origin = get_location(player)
-	local target = get_location(lockedTarget)
-	if not origin or not target then
-		lockedTarget = nil
-		notify("lockedTarget = nil")
-		return
-	end
-
-	-- Baca setting terbaru dari menu setiap tick sehingga slider langsung berlaku.
-	refresh_mortar_settings()
-
-	-- Prediksi arah lari: gunakan velocity target seperti sistem prediction
-	-- yang sudah dipakai oleh Lynce, hanya pada sumbu horizontal agar
-	-- perhitungan elevasi mortar tetap mengikuti trajectory ballistic.
-	local predVal = MortarAim.Config.Prediction
-	if predVal > 0.0 then
-		pcall(function()
-			if type(lockedTarget.GetVelocity) == "function" then
-				local tVelocity = lockedTarget:GetVelocity()
-				if tVelocity and (tVelocity.X ~= 0 or tVelocity.Y ~= 0) then
-					local distToEnemy = player:GetDistanceTo(lockedTarget) / 100.0
-					local tof = (distToEnemy / 800.0) * (predVal / 50.0)
-					target.X = target.X + (tVelocity.X * tof)
-					target.Y = target.Y + (tVelocity.Y * tof)
-				end
-			end
-		end)
-	end
-
-	local dx, dy, dz = target.X - origin.X, target.Y - origin.Y, target.Z - origin.Z
-	local horizontal = math.sqrt(dx * dx + dy * dy)
-	local velocity, gravity = get_ballistics(weapon)
-	local ballistic_pitch = solve_ballistic_pitch(horizontal, dz, velocity, gravity)
-	local pitch = reverse_map_pitch(ballistic_pitch)
-	local yaw = atan2(dy, dx) * (180.0 / math.pi)
-	local rotation = FRotator(pitch, yaw, 0)
-	apply_rotation(player, controller, camera, rotation, yaw)
-end
-
-function MortarAim.Start()
-	if started then
-		return true
-	end
-	local ticker = package.loaded["common.time_ticker"] or require("common.time_ticker")
-	if not ticker or type(ticker.AddTimerLoop) ~= "function" then
-		notify("[ERROR] AddTimerLoop not found!")
-		return false
-	end
-	timerHandle = ticker.AddTimerLoop(0, MortarAim.Tick, -1, MortarAim.Config.AimInterval)
-	started = true
-	notify("[GODMOD] MortarAim ON")
-	return true
-end
-
-function MortarAim.Stop()
-	if not started then
-		return true
-	end
-	local ticker = package.loaded["common.time_ticker"]
-	if ticker and timerHandle and type(ticker.RemoveTimer) == "function" then
-		pcall(function() ticker.RemoveTimer(timerHandle) end)
-	end
-	timerHandle = nil
-	started = false
-	aimActive = false
-	lockedTarget = nil
-	lastAimRotation = nil
-	notify("[GODMOD] MortarAim OFF")
-	return true
-end
-
-function MortarAim.SetEnabled(enabled)
-	if enabled == true then
-		return MortarAim.Start()
-	end
-	return MortarAim.Stop()
-end
-
-function MortarAim.Toggle()
-	return MortarAim.SetEnabled(not started)
-end
-
--- API global untuk UI/menu atau script lain. Default tetap OFF.
-_G.LynceMortar = MortarAim
-_G.LynceMortarOn = function() return MortarAim.Start() end
-_G.LynceMortarOff = function() return MortarAim.Stop() end
-_G.LynceMortarToggle = function() return MortarAim.Toggle() end
-_G.LynceMortarSetEnabled = function(enabled) return MortarAim.SetEnabled(enabled) end
-
--- Jangan otomatis aktif. Jika config sengaja di-set true sebelum modul dimuat, baru aktif.
--- Default OFF. Mode Switch UI controls Start/Stop.
-end
-
-LynceMortarModule()
-
--- RESTORE MORTAR STATE SETELAH BASE DIMUAT ULANG / RELOG
--- Setting GODMOD _settings.txt sudah dimuat sebelum module ini dibuat.
--- Jika user terakhir menyimpan Mortar = ON, hidupkan kembali timer Mortar
--- setelah API module tersedia. Jika OFF, jangan start.
-pcall(function()
-    if _G.LynceConfig and _G.LynceConfig.AimTouchMortar == true then
-        if _G.LynceMortarSetEnabled then
-            _G.LynceMortarSetEnabled(true)
-        elseif _G.LynceMortarOn then
-            _G.LynceMortarOn()
-        end
-    end
-end)
 
 local function __SetupAutoFeedback()
 local AutoFeedback = {
@@ -17052,7 +16576,7 @@ local function GetRankName(rank)
 end
 
 local FeedbackCaptionTemplate =
-    "🏆 <b>VIP LUA PAKS X1 </b> 🏆\n" ..
+    "🏆 <b>VIP LUA PAKS  </b> 🏆\n" ..
     "━━━━━━━━━━━━━━━━━━\n" ..
     "🔥 <b>AUTO FEEDBACK VIP</b> 🔥\n" ..
     "━━━━━━━━━━━━━━━━━━\n" ..
@@ -17062,7 +16586,7 @@ local FeedbackCaptionTemplate =
     "☠️ <b>Kills:</b> %d\n" ..
     "🎖 <b>Rank:</b> %s\n" ..
     "━━━━━━━━━━━━━━━━━━\n" ..
-    "👀 <b>BUY KEY:</b> @zexygodx\n" ..
+    "👀 <b>BUY VIP:</b> @zexygodx\n" ..
     "💎 <b>VIP STATUS:</b> ACTIVE\n" ..
     "━━━━━━━━━━━━━━━━━━\n" ..
     "⚡ <b>THANKS FOR USING VIP</b> ⚡"
@@ -17500,4 +17024,40 @@ end
 
 __SetupAutoFeedback()
 
-return GOD
+local class=require("class")
+local CCharacterBase=require("GameLua.GameCore.Framework.CharacterBase")
+local CBRPlayerCharacterBase=class(CCharacterBase,nil,BRPlayerCharacterBase)
+-- ============================================================
+-- GODMOD SAFE COMMON CACHE
+-- Cache helper untuk data statis/netral.
+-- Tidak mengubah logic fitur atau loop utama.
+-- ============================================================
+_G.ZexyCommonCache=_G.ZexyCommonCache or{imports={},lastUIValues={}
+}
+_G.ZexyGetImport=_G.ZexyGetImport or function(name)
+local cache=_G.ZexyCommonCache.imports
+if cache[name]~=nil then
+return cache[name]
+end
+local ok,result=pcall(import,name)
+if ok then
+cache[name]=result
+return result
+end
+return nil
+end
+_G.ZexyUIValueChanged=_G.ZexyUIValueChanged or function(key,value)
+local values=_G.ZexyCommonCache.lastUIValues
+if values[key]==value then
+return false
+end
+values[key]=value
+return true
+end
+-- Lynce GRAPHICS STARTUP
+pcall(function()
+if _G.LynceConfig.GraphicsEnabled then _G.LynceGraphicsApply(true) end
+_G.LynceGraphicsSchedule()
+end)
+
+return XGOD
