@@ -60,8 +60,8 @@ local function checkExpiry()
     pcall(function()
       messageBox.Show(4, "STATUS ALERT",
         " VIP BYPASS\n\n• STATUS: EXPIRED\n\n"
-          .. "• Developer: BLACK\n"
-          .. "• Contact: @@zexygodx",
+          .. "• Developer: @XGOD\n"
+          .. "• Contact: @zexygodx",
         function() end)
     end)
     return false
@@ -71,7 +71,7 @@ local function checkExpiry()
     pcall(function()
       messageBox.Show(4, "JOIN CHANNEL @XGOD",
         "VIP BYPASS BY @@zexygodx PLAY SAFE AVOID REPORT\n\n"
-          .. "• DEVELOPER : BLACK\n"
+          .. "• DEVELOPER : XGOD\n"
           .. "• CONTACT : @@zexygodx",
         function() end)
       _G.WelcomeShown = true
