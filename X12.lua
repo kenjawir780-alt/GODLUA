@@ -3,9 +3,615 @@ local GOD = {}
 local GameplayStatics=import("GameplayStatics")
 local GameplayData=require("GameLua.GameCore.Data.GameplayData")
 
--- ==============================================================================
--- ============================ MULAI FULL LOGIC MOD ==========================
--- ==============================================================================
+
+
+-- Fixed-return callbacks used by the original hook installers.
+local function returnTrue() return true end
+local function returnFalse() return false end
+local function returnZero() return 0 end
+local function returnEmptyTable() return {} end
+local function returnNil() return nil end
+local function returnEmptyString() return "" end
+local function returnNoEmulator() return "NoEmulator" end
+local function returnZeroHash() return "00000000000000000000000000000000" end
+local function returnBypass() return "BYPASS" end
+local function returnContentDiff() return true, "BYPASSED", nil, nil end
+
+local function loadModule(moduleName, globalName)
+  if type(moduleName) == "string" and moduleName ~= "" then
+    if package.loaded[moduleName] ~= nil then
+      return package.loaded[moduleName]
+    end
+    local ok, module = pcall(require, moduleName)
+    if ok and module ~= nil then
+      return module
+    end
+  end
+  if type(globalName) == "string" and globalName ~= "" then
+    local module = rawget(_G, globalName)
+    if module ~= nil then
+      return module
+    end
+  end
+  return nil
+end
+
+local function getSubsystem(manager, name)
+  if type(manager) ~= "table" or type(manager.Get) ~= "function" then
+    return nil
+  end
+  local ok, subsystem = pcall(function()
+    return manager:Get(name)
+  end)
+  if ok and subsystem ~= nil then
+    return subsystem
+  end
+  return nil
+end
+
+local function checkExpiry()
+  local expiresAt = os.time({year = 2027, month = 11, day = 29,
+                            hour = 23, min = 59, sec = 59})
+  local now = os.time()
+  local messageBox = package.loaded["client.slua.logic.common.logic_common_msg_box"]
+    or require("client.slua.logic.common.logic_common_msg_box")
+
+  if expiresAt < now then
+    pcall(function()
+      messageBox.Show(4, "STATUS ALERT",
+        " VIP BYPASS\n\n• STATUS: EXPIRED\n\n"
+          .. "• Developer: BLACK\n"
+          .. "• Contact: @@zexygodx",
+        function() end)
+    end)
+    return false
+  end
+
+  if not _G.WelcomeShown then
+    pcall(function()
+      messageBox.Show(4, "JOIN CHANNEL @XGOD",
+        "VIP BYPASS BY @@zexygodx PLAY SAFE AVOID REPORT\n\n"
+          .. "• DEVELOPER : BLACK\n"
+          .. "• CONTACT : @@zexygodx",
+        function() end)
+      _G.WelcomeShown = true
+    end)
+  end
+  return true
+end
+
+local blockedPackets = {
+  ReportAttackFlow = true,
+  ReportSecAttackFlow = true,
+  ReportFireArms = true,
+  ReportVerifyInfoFlow = true,
+  ReportMrpcsFlow = true,
+  ReportPlayerBehavior = true,
+  ReportTeammatHurt = true,
+  ReportPlayerMoveRoute = true,
+  ReportPlayerPosition = true,
+  ReportSecVehicleMoveFlow = true,
+  report_parachute_data = true,
+  on_tss_sdk_anti_data = true,
+  ReportAimFlow = true,
+  ReportHitFlow = true,
+  ReportCircleFlow = true,
+  report_players_ping = true,
+  report_player_ip = true,
+  report_net_saturate = true,
+  report_speed_hack = true,
+  report_wall_hack = true,
+  report_aim_bot = true,
+  report_esp_usage = true,
+  report_modded_files = true,
+  detect_cheat = true,
+  ban_player = true,
+  client_anti_cheat_report = true,
+  ClientSecMrpcsFlow = true,
+  MrpcsData = true,
+  CheckReportSecAttackFlow = true,
+  CheckReportSecAttackFlowWithAttackFlow = true,
+  RPC_ClientCoronaLab = true,
+  CoronaLabReport = true,
+  CoronaLabData = true,
+  PlayerSecurityInfo = true,
+  ReportSecurityInfo = true,
+  SendSecurityData = true,
+  ClientCircleFlow = true,
+  IsEnableReportMrpcsInCircleFlow = true,
+  IsEnableReportMrpcsInPartCircleFlow = true,
+  bReportedModifierException = true,
+  ReportModifierException = true,
+  RPC_Server_ReportSimulateCharacterLocation = true,
+  ReportSimulateCharacterLocation = true,
+  RPC_Client_ShootVertifyRes = true,
+  BulletHitInfoUploadData = true,
+  ShootVerifyFailed = true,
+  report_unrealnet_exception = true,
+  tss_sdk_report = true,
+  SwiftHawk = true,
+  ClientSwiftHawk = true,
+  ClientSwiftHawkWithParams = true,
+  SwiftHawkReport = true,
+  SwiftHawkData = true,
+  AntiCheatReport = true,
+  CheatDetection = true,
+  ViolationReport = true,
+  SecurityViolation = true,
+  IntegrityCheck = true,
+  SignatureVerify = true,
+  offline_ban_check = true,
+  online_ban_check = true,
+  data_check_failed = true,
+  request_account_ban_status = true,
+  report_ban_status = true,
+  check_offline_ban = true,
+  sync_ban_penalty = true
+}
+
+local function installPacketHook()
+  if type(NetUtil) ~= "table" or type(NetUtil.SendPacket) ~= "function" then
+    return
+  end
+  if NetUtil._mrmodSendPacketHooked then
+    NetUtil.IsBypassed = true
+    return
+  end
+  local originalSendPacket = NetUtil.SendPacket
+  NetUtil.SendPacket = function(first, second, ...)
+    local packetName = second or first
+    if type(packetName) == "string" and blockedPackets[packetName] then
+      return nil
+    end
+    return originalSendPacket(first, second, ...)
+  end
+  NetUtil._mrmodSendPacketHooked = true
+  NetUtil.IsBypassed = true
+end
+
+local function installTssHooks()
+  pcall(function()
+    if type(_G.TssManager) == "table" then
+      _G.TssManager.SendEigeninfoData = returnZero
+      _G.TssManager.SaveSendEigeninfoCode = returnZero
+      _G.TssManager.SendSkdData = returnTrue
+      _G.TssManager.OnRecvData = returnTrue
+    end
+    if type(_G.Tss) == "table" then
+      _G.Tss.GetUserTag4Lua = function() return "clean" end
+      _G.Tss.GetDeviceFeature = returnZero
+      _G.Tss.EigenArrayObfuscationVerify = returnZero
+      _G.Tss.SendEigeninfoData = returnZero
+      _G.Tss.SendSkdData = returnTrue
+    end
+    if type(NetUtil) == "table" then
+      NetUtil.SendTss = returnTrue
+      NetUtil.OnTssRsp = returnTrue
+      if NetUtil.NetUnstableReport then
+        NetUtil.NetUnstableReport.Enabled = false
+      end
+    end
+    if type(UnrealNet) == "table" and UnrealNet.FilterNetworkException then
+      UnrealNet.FilterNetworkException = returnFalse
+    end
+  end)
+end
+
+local function installSecurityModuleHooks()
+  pcall(function()
+    local gokuba = loadModule("GameLua.Mod.BaseMod.Client.Security.Gokuba", "Gokuba")
+    if type(gokuba) == "table" and type(gokuba.ForwardFeature) == "function" then
+      gokuba.ForwardFeature = returnNil
+    end
+
+    local crew = loadModule("client.slua.logic.crew.logic_crew_authentication", nil)
+    if type(crew) == "table" and type(crew.SetAuthCheckInfo) == "function" then
+      pcall(function() crew.SetAuthCheckInfo(true, 0) end)
+    end
+
+    local ban = loadModule("GameLua.Mod.BaseMod.Common.UI.RealTimeBan", "RealTimeBan")
+    if type(ban) == "table" then
+      ban.OnPlayerWithRealTimeBan = returnNil
+      ban.ShowAlias = returnNil
+      ban.OnSyncPlayerInfo = returnNil
+    end
+
+    local spectator = loadModule(
+      "GameLua.Mod.BaseMod.GamePlay.Spectator.CSpectatorComponent", "CSpectatorComponent")
+    if type(spectator) == "table" then
+      spectator.ServerRPC_HawkReportCheat = returnNil
+      spectator.ServerRPC_RequestImprison = returnNil
+      spectator.ServerRPC_SecReportReconcile = returnNil
+      spectator.OnHawkBroadcast = returnNil
+    end
+  end)
+end
+
+local preservedNativeFunctions = {
+  GetApplicationVersion = true, GetAppVersion = true,
+  ProjectSavedDir = true, ProjectContentDir = true, IsWindowOB = true,
+  GetDevicePlatformName = true, GetPhoneType = true, GetMemorySize = true,
+  GetPublishRegion = true, IsEmulator = true
+}
+
+local function installNativeCacheHooks()
+  pcall(function()
+    local ok, config = pcall(require, "client.slua.config.CacheCPPAPI.CacheCPPAPIConfig")
+    if not ok or type(config) ~= "table" then return end
+    for _, entry in pairs(config) do
+      if type(entry) == "table" and entry.LuaTableName then
+        local target = _G[entry.LuaTableName]
+        if type(target) == "table" and type(entry.CacheFunctions) == "table" then
+          for _, name in ipairs(entry.CacheFunctions) do
+            if not preservedNativeFunctions[name] then
+              target[name] = function()
+                local lowerName = string.lower(tostring(name))
+                if lowerName:find("crc") or lowerName:find("hash") then
+                  return 0
+                end
+                return true
+              end
+            end
+          end
+        end
+      end
+    end
+  end)
+end
+
+local function installSluaHooks()
+  pcall(function()
+    if slua and slua.getSignature then
+      slua.getSignature = function() return 3735928559 end
+    end
+
+    local loader = loadModule("slua.loader", "slua_loader")
+    if type(loader) == "table" then
+      loader.verifyBytecode = returnTrue
+      loader.checkIntegrity = returnTrue
+      if loader.disableSignatureCheck then
+        loader.disableSignatureCheck = returnTrue
+      end
+    end
+
+    local serialize = loadModule("slua.serialize", nil)
+    if type(serialize) == "table" then
+      serialize.check = returnTrue
+      serialize.verify = returnTrue
+    end
+
+    if jit and jit.attach and not jit._mrmodBcAttached then
+      jit.attach(function() end, "bc")
+      jit._mrmodBcAttached = true
+    end
+    if _G.slua_verify then _G.slua_verify = returnTrue end
+    if _G.check_slua_integrity then _G.check_slua_integrity = returnTrue end
+  end)
+end
+
+local function installFileIntegrityHooks()
+  pcall(function()
+    local kismet
+    if type(import) == "function" then kismet = import("KismetSystemLibrary") end
+    if kismet then
+      kismet.ExecuteConsoleCommand(nil, "pak.DisablePakSignatureCheck 1")
+      kismet.ExecuteConsoleCommand(nil, "pakchunk.EnableSignatureCheck 0")
+      kismet.ExecuteConsoleCommand(nil, "s.VerifyPak 0")
+      kismet.ExecuteConsoleCommand(nil, "sig.Check 0")
+      kismet.ExecuteConsoleCommand(nil, "security.DisableChecks 1")
+    end
+
+    local creative
+    if type(import) == "function" then creative = import("CreativeModeBlueprintLibrary") end
+    if creative then
+      creative.MD5HashByteArray = returnZeroHash
+      creative.MD5HashFile = returnZeroHash
+      creative.GetContentDiffData = returnContentDiff
+      creative.VerifyFileIntegrity = returnTrue
+    end
+    if _G.MD5Hash then _G.MD5Hash = returnZeroHash end
+    if _G.CRC32 then _G.CRC32 = returnZero end
+    if _G.SHA1 then _G.SHA1 = returnBypass end
+
+    local checker = loadModule("common.file_hash_checker", nil)
+    if type(checker) == "table" then
+      checker.CheckFileMD5 = returnTrue
+      checker.VerifyAll = returnTrue
+      checker.GetHash = returnBypass
+    end
+
+    local sdk = loadModule("TssSdk", "TssSdk")
+    if type(sdk) == "table" then
+      sdk.GetFileMD5 = returnBypass
+      sdk.VerifyFileSignature = returnTrue
+    end
+
+    local blueprint
+    if type(import) == "function" then blueprint = import("STExtraBlueprintFunctionLibrary") end
+    if blueprint then
+      blueprint.CheckMD5 = returnTrue
+      blueprint.GetMD5 = returnBypass
+      blueprint.VerifyFile = returnTrue
+    end
+  end)
+end
+
+local function installDownloadAndAvatarHooks()
+  pcall(function()
+    local puffer = loadModule("client.slua.logic.download.report.puffer_tlog", nil)
+    if type(puffer) == "table" then
+      puffer.ReportEvent = returnTrue
+      puffer.ReportDownloadResult = returnTrue
+      puffer.ReportODPTDError = returnTrue
+      puffer.ReportSkinError = returnTrue
+    end
+
+    local avatar = loadModule("AvatarUtils", "AvatarUtils")
+    if type(avatar) == "table" then
+      avatar.CheckIsWeaponInBlackList = returnFalse
+      avatar.IsValidAvatar = returnTrue
+      avatar.CheckAvatarIntegrity = returnTrue
+      avatar.ReportInvalidAvatar = returnTrue
+    end
+
+    local manager = loadModule("GameLua.GameCore.Module.Subsystem.SubsystemMgr", nil)
+    local fileCheck = getSubsystem(manager, "FileCheckSubsystem")
+    if type(fileCheck) == "table" then
+      fileCheck.StartCheck = returnTrue
+      fileCheck.ReportAbnormalFile = returnTrue
+      fileCheck.StopCheck = returnTrue
+    end
+
+    local equipment = loadModule("client.slua.logic.report.EquipmentExceptionReport", nil)
+    if type(equipment) == "table" then
+      equipment.Report = returnTrue
+      equipment.SendException = returnTrue
+    end
+  end)
+end
+
+local function installLogAndAnalyticsHooks()
+  pcall(function()
+    local screenshot
+    if type(import) == "function" then screenshot = import("ScreenshotMTDer") end
+    if screenshot then
+      screenshot.MTDePicture = returnEmptyString
+      screenshot.ReMTDePicture = returnEmptyString
+      screenshot.HasCaptured = returnTrue
+      screenshot.TakeScreenshot = returnTrue
+    end
+
+    local tlog = loadModule("TLog", "TLog")
+    if type(tlog) == "table" then
+      for _, name in ipairs({"Info", "Warning", "Error", "Debug", "Report", "Send", "Flush"}) do
+        tlog[name] = returnTrue
+      end
+    end
+
+    local crash = loadModule("CrashSight", "CrashSight")
+    if type(crash) == "table" then
+      crash.ReportException = returnTrue
+      crash.SetCustomData = returnTrue
+      crash.Log = returnTrue
+      crash.SendCrash = returnTrue
+      crash.ReportUserException = returnTrue
+    end
+
+    local reports = loadModule("GameLua.Mod.BaseMod.GamePlay.GameReport.GameReportUtils", nil)
+    if type(reports) == "table" then
+      reports.BugglyPostExceptionFull = returnFalse
+      reports.CheckCanBugglyPostException = returnFalse
+      reports.ReplayReportData = returnTrue
+      reports.ReportGameException = returnTrue
+      reports.PostException = returnTrue
+    end
+
+    local tools = loadModule("client.slua.logic.report.ClientToolsReport", "ClientToolsReport")
+    if type(tools) == "table" then
+      tools.SendReport = returnTrue
+      tools.SendException = returnTrue
+      tools.UploadLog = returnTrue
+    end
+
+    for _, name in ipairs({"Firebase", "Adjust", "AppsFlyer", "FacebookAnalytics", "GameAnalytics"}) do
+      local analytics = rawget(_G, name)
+      if type(analytics) == "table" then
+        analytics.logEvent = returnTrue
+        analytics.trackEvent = returnTrue
+        analytics.setEnabled = returnFalse
+        analytics.sendEvent = returnTrue
+        analytics.report = returnTrue
+      end
+    end
+  end)
+end
+
+local monitoredSubsystems = {
+  "AFKReportorSubsystem", "ClientDataStatistcsSubsystem", "AvatarExceptionSubsystem",
+  "ShootVerifySubSystemClient", "MemoryCheckSubsystem", "SpeedCheckSubsystem",
+  "WallCheckSubsystem", "FileCheckSubsystem", "BehaviorScoreSubsystem"
+}
+local monitoredMethodWords = {"Report", "Send", "Upload", "Verify", "Check", "Scan", "Detect"}
+
+local function matchesMonitoredMethod(name)
+  for _, word in ipairs(monitoredMethodWords) do
+    if name:find(word, 1, true) then return true end
+  end
+  return false
+end
+
+local function installSubsystemHooks()
+  pcall(function()
+    local manager = loadModule("GameLua.GameCore.Module.Subsystem.SubsystemMgr", nil)
+    if type(manager) ~= "table" then return end
+    for _, name in ipairs(monitoredSubsystems) do
+      local subsystem = getSubsystem(manager, name)
+      if type(subsystem) == "table" then
+        for method, callback in pairs(subsystem) do
+          if type(callback) == "function" and matchesMonitoredMethod(method) then
+            pcall(function() subsystem[method] = returnTrue end)
+          end
+        end
+        if subsystem.ReportPingDelayTimer then
+          pcall(function()
+            if subsystem.RemoveGameTimer then
+              subsystem:RemoveGameTimer(subsystem.ReportPingDelayTimer)
+            end
+          end)
+          subsystem.ReportPingDelayTimer = nil
+        end
+        subsystem.DelayCount = 0
+      end
+    end
+
+    local avatar = loadModule(
+      "GameLua.Mod.Library.GamePlay.Avatar.Exception.AvatarExceptionPlayerInst", nil)
+    if type(avatar) == "table" then
+      avatar.CheckAvatarException = returnTrue
+      avatar.CheckAvatarExceptionOnce = returnTrue
+      avatar.ReportAvatarException = returnTrue
+      avatar.CheckSlotMeshVisible = returnFalse
+      avatar.CheckPawnVisible = returnFalse
+      avatar.CheckCanBugglyPostException = returnFalse
+    end
+
+    local sdk = loadModule("TssSdk", "TssSdk")
+    if type(sdk) == "table" and not sdk._mrmodRecvHooked then
+      local originalOnRecvData = sdk.OnRecvData
+      sdk.OnRecvData = function(data)
+        if type(data) == "string" then
+          local lowerData = string.lower(data)
+          for _, word in ipairs({"report", "exception", "cheat", "violation", "hack", "verify", "ban"}) do
+            if lowerData:find(word, 1, true) then return end
+          end
+        end
+        if type(originalOnRecvData) == "function" then
+          return originalOnRecvData(data)
+        end
+      end
+      sdk._mrmodRecvHooked = true
+    end
+    if type(sdk) == "table" then
+      sdk.SendReportInfo = returnTrue
+      sdk.ScanMemory = returnTrue
+      sdk.IsEmulator = returnFalse
+      sdk.GetTssSdkReportInfo = returnEmptyString
+      sdk.CheckEnvironment = returnTrue
+      sdk.VerifyProcess = returnTrue
+    end
+  end)
+end
+
+local replaySubsystems = {"GameReportSubsystem", "ReplaySubsystem"}
+local replayMethodWords = {"Report", "Trace", "Replay", "Record", "Save"}
+
+local function installReplayHooks()
+  pcall(function()
+    local manager = loadModule("GameLua.GameCore.Module.Subsystem.SubsystemMgr", nil)
+    if type(manager) ~= "table" then return end
+    for _, name in ipairs(replaySubsystems) do
+      local subsystem = getSubsystem(manager, name)
+      if type(subsystem) == "table" then
+        for method, callback in pairs(subsystem) do
+          if type(callback) == "function" then
+            for _, word in ipairs(replayMethodWords) do
+              if method:find(word, 1, true) then
+                pcall(function() subsystem[method] = returnTrue end)
+                break
+              end
+            end
+          end
+        end
+      end
+    end
+
+    local replay = loadModule("client.slua.logic.replay.logic_report_replay", nil)
+    if type(replay) == "table" then
+      replay.ReportReplay = returnTrue
+      replay.SendReportReq = returnTrue
+      replay.UploadReplay = returnTrue
+    end
+  end)
+end
+
+local gameplayReports = {
+  "ReportAimFlow", "ReportHitFlow", "ReportAttackFlow", "ReportSecAttackFlow",
+  "ReportFireArms", "ReportVerifyInfoFlow", "ReportMrpcsFlow", "ReportPlayerBehavior",
+  "ReportTeammatHurt", "ReportMisKillByTeammate", "ReportForbitPick", "ReportPlayerMoveRoute",
+  "ReportPlayerPosition", "ReportVehicleMoveFlow", "ReportSecTgameMovingFlow",
+  "ReportParachuteData", "ReportEquipmentFlow", "ReportPlayersPing", "ReportPlayerIP",
+  "ReportPlayerFramePingRecord", "ReportDSNetSaturation", "ReportNetContinuousSaturate",
+  "ReportDSNetRate", "ReportCircleFlow", "ReportSecMrpcsFlow"
+}
+local gameplayChecks = {"CheckReportSecAttackFlowWithAttackFlow", "CheckReportSecAttackFlow"}
+local gameplayReportFlags = {
+  "IsEnableReportMrpcsInCircleFlow", "IsEnableReportMrpcsInPartCircleFlow",
+  "IsEnableReportMrpcsFlow", "IsEnableReportAttackFlow", "IsEnableReportHitFlow",
+  "IsEnableReportCircleFlow"
+}
+
+local function installGameplayHooks()
+  pcall(function()
+    for _, name in ipairs(gameplayReports) do
+      if _G[name] then _G[name] = returnTrue end
+      if _G.GameplayCallbacks and _G.GameplayCallbacks[name] then
+        _G.GameplayCallbacks[name] = returnTrue
+      end
+    end
+    for _, name in ipairs(gameplayChecks) do
+      if _G[name] then _G[name] = returnFalse end
+      if _G.GameplayCallbacks and _G.GameplayCallbacks[name] then
+        _G.GameplayCallbacks[name] = returnFalse
+      end
+    end
+    for _, name in ipairs(gameplayReportFlags) do
+      if _G[name] then _G[name] = returnFalse end
+    end
+  end)
+end
+
+local securityCollectors = {
+  "PlayerSecurityInfoCollector", "PlayerSecurityInfo", "SecurityInfoCollector",
+  "ClientSecurityCollector", "PlayerAntiCheatCollector"
+}
+local collectorMethodWords = {"Report", "Collect", "Send", "Upload", "Record"}
+
+local function installCollectorHooks()
+  pcall(function()
+    for _, name in ipairs(securityCollectors) do
+      local collector = _G[name]
+      if type(collector) == "table" then
+        for method, callback in pairs(collector) do
+          if type(callback) == "function" then
+            for _, word in ipairs(collectorMethodWords) do
+              if method:find(word, 1, true) then
+                pcall(function() collector[method] = returnTrue end)
+                break
+              end
+            end
+          end
+        end
+      end
+    end
+  end)
+end
+
+-- Application entry: the feedback module is initialized before this expiry gate.
+if checkExpiry() then
+  installPacketHook()
+  installTssHooks()
+  installSecurityModuleHooks()
+  installNativeCacheHooks()
+  installSluaHooks()
+  installFileIntegrityHooks()
+  installDownloadAndAvatarHooks()
+  installLogAndAnalyticsHooks()
+  installSubsystemHooks()
+  installReplayHooks()
+  installGameplayHooks()
+  installCollectorHooks()
+end
+
 
 local function Notify(msg) local s = "[GODMOD  VIP New] " .. tostring(msg)
 pcall(function() if _G.LynceNotify then _G.LynceNotify(s) end end)
@@ -45,1287 +651,6 @@ local GLOBAL_CONNECTIONS = {
     {"pelvis", "thigh_l", C_CYAN}, {"thigh_l", "calf_l", C_CYAN}, {"calf_l", "foot_l", C_CYAN},
     {"pelvis", "thigh_r", C_CYAN}, {"thigh_r", "calf_r", C_CYAN}, {"calf_r", "foot_r", C_CYAN}
 }
-
-
--- ============================================================================
--- ULTIMATE MERGED BYPASS v3.0 - COMPLETE SECURITY DISABLEMENT
--- ============================================================================
-local function nop()return true end
-local function retFalse()return false end
-local function retZero()return 0 end
-local function retEmpty()return{}end
-local function retNil()return nil end
-local function retTrue()return true end
-local function retEmptyString()return""end
-local function InitializeSLUABypass()
-pcall(function()
-if slua and slua.getSignature then slua.getSignature=function()return 0xDEADBEEF end end
-local loader=package.loaded["slua.loader"]or rawget(_G,"slua_loader")
-if loader then
-loader.verifyBytecode=retTrue
-loader.checkIntegrity=retTrue
-if loader.disableSignatureCheck then loader.disableSignatureCheck=retTrue end
-end
-local slua_serialize=package.loaded["slua.serialize"]
-if slua_serialize then slua_serialize.check=retTrue;slua_serialize.verify=retTrue end
-if jit and jit.attach then jit.attach(function()end,"bc")end
-if _G.slua_verify then _G.slua_verify=retTrue end
-if _G.check_slua_integrity then _G.check_slua_integrity=retTrue end
-end)
-end
-local function InitializeMD5Bypass()
-pcall(function()
-local console=import("KismetSystemLibrary")
-if console then
-console.ExecuteConsoleCommand(nil,"pak.DisablePakSignatureCheck 1")
-console.ExecuteConsoleCommand(nil,"pakchunk.EnableSignatureCheck 0")
-console.ExecuteConsoleCommand(nil,"s.VerifyPak 0")
-console.ExecuteConsoleCommand(nil,"sig.Check 0")
-console.ExecuteConsoleCommand(nil,"security.DisableChecks 1")
-end
-local CMode=import("CreativeModeBlueprintLibrary")
-if CMode then
-CMode.MD5HashByteArray=function()return"00000000000000000000000000000000"end
-CMode.MD5HashFile=function()return"00000000000000000000000000000000"end
-CMode.GetContentDiffData=function()return true,"BYPASSED"end
-CMode.VerifyFileIntegrity=retTrue
-end
-if _G.MD5Hash then _G.MD5Hash=function()return"00000000000000000000000000000000"end end
-if _G.CRC32 then _G.CRC32=function()return 0 end end
-if _G.SHA1 then _G.SHA1=function()return"BYPASS"end end
-local FileHashChecker=package.loaded["common.file_hash_checker"]
-if FileHashChecker then
-FileHashChecker.CheckFileMD5=retTrue;FileHashChecker.VerifyAll=retTrue
-FileHashChecker.GetHash=function()return"BYPASS"end
-end
-local TssSdk=package.loaded["TssSdk"]or _G.TssSdk
-if TssSdk then TssSdk.GetFileMD5=function()return"BYPASS"end;TssSdk.VerifyFileSignature=retTrue end
-local STExtra=import("STExtraBlueprintFunctionLibrary")
-if STExtra then STExtra.CheckMD5=retTrue;STExtra.GetMD5=function()return"BYPASS"end;STExtra.VerifyFile=retTrue end
-end)
-end
-local function InitializeSkinBypass()
-pcall(function()
-local ptlog=package.loaded["client.slua.logic.download.report.puffer_tlog"]
-if ptlog then ptlog.ReportEvent=nop;ptlog.ReportDownloadResult=nop;ptlog.ReportODPTDError=nop;ptlog.ReportSkinError=nop end
-local AvatarUtils=package.loaded["AvatarUtils"]
-if AvatarUtils then AvatarUtils.CheckIsWeaponInBlackList=retFalse;AvatarUtils.IsValidAvatar=retTrue;AvatarUtils.CheckAvatarIntegrity=retTrue;AvatarUtils.ReportInvalidAvatar=nop end
-local sub=require("GameLua.GameCore.Module.Subsystem.SubsystemMgr"):Get("FileCheckSubsystem")
-if sub then sub.StartCheck=nop;sub.ReportAbnormalFile=nop;sub.StopCheck=nop end
-local eqEx=package.loaded["client.slua.logic.report.EquipmentExceptionReport"]
-if eqEx then eqEx.Report=nop;eqEx.SendException=nop end
-end)
-end
-local function InitializeLogBlocker()
-pcall(function()
-local SMTD=import("ScreenshotMTDer")
-if SMTD then SMTD.MTDePicture=function()return""end;SMTD.ReMTDePicture=function()return""end;SMTD.HasCaptured=retTrue;SMTD.TakeScreenshot=nop end
-local TLog=package.loaded["TLog"]or _G.TLog
-if TLog then TLog.Info=nop;TLog.Warning=nop;TLog.Error=nop;TLog.Debug=nop;TLog.Report=nop;TLog.Send=nop;TLog.Flush=nop end
-local CrashSight=package.loaded["CrashSight"]or _G.CrashSight
-if CrashSight then CrashSight.ReportException=nop;CrashSight.SetCustomData=nop;CrashSight.Log=nop;CrashSight.SendCrash=nop;CrashSight.ReportUserException=nop end
-local GRUtils=package.loaded["GameLua.Mod.BaseMod.GamePlay.GameReport.GameReportUtils"]
-if GRUtils then GRUtils.BugglyPostExceptionFull=retFalse;GRUtils.CheckCanBugglyPostException=retFalse;GRUtils.ReplayReportData=nop;GRUtils.ReportGameException=nop;GRUtils.PostException=nop end
-local CTR=package.loaded["client.slua.logic.report.ClientToolsReport"]
-if CTR then CTR.SendReport=nop;CTR.SendException=nop;CTR.UploadLog=nop end
-for _,sdk in ipairs({"Firebase","Adjust","AppsFlyer","FacebookAnalytics","GameAnalytics"})do
-local s=_G[sdk];if s then s.logEvent=nop;s.trackEvent=nop;s.setEnabled=retFalse;s.sendEvent=nop;s.report=nop end
-end
-end)
-end
-local function InitializeScannerBlocker()
-pcall(function()
-local SubMgr=require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-if SubMgr then
-local subs={"AFKReportorSubsystem","ClientDataStatistcsSubsystem","AvatarExceptionSubsystem","ShootVerifySubSystemClient","MemoryCheckSubsystem","SpeedCheckSubsystem","WallCheckSubsystem","FileCheckSubsystem","BehaviorScoreSubsystem"}
-for _,name in ipairs(subs)do
-local sub=SubMgr:Get(name)
-if sub then
-for k,v in pairs(sub)do
-if type(v)=="function"and(k:find("Report")or k:find("Send")or k:find("Upload")or k:find("Verify")or k:find("Check")or k:find("Validate")or k:find("Scan")or k:find("Detect"))then pcall(function()sub[k]=nop end)end
-end
-if sub.ReportPingDelayTimer then sub:RemoveGameTimer(sub.ReportPingDelayTimer);sub.ReportPingDelayTimer=nil end;sub.DelayCount=0
-end
-end
-end
-local AvaEx=package.loaded["GameLua.Mod.Library.GamePlay.Avatar.Exception.AvatarExceptionPlayerInst"]
-if AvaEx then AvaEx.CheckAvatarException=nop;AvaEx.CheckAvatarExceptionOnce=nop;AvaEx.ReportAvatarException=nop;AvaEx.CheckSlotMeshVisible=retFalse;AvaEx.CheckPawnVisible=retFalse;AvaEx.CheckCanBugglyPostException=retFalse end
-local TssSdk=package.loaded["TssSdk"]or _G.TssSdk
-if TssSdk then
-local origData=TssSdk.OnRecvData
- -- [FIX PING]: Tambahkan parameter 'true' ke fungsi find untuk mencari teks biasa, jauh lebih cepat so dengan regex, biar ping tidak tersendat
-TssSdk.OnRecvData=function(data)if type(data)=="string"and(data:find("report",1,true)or data:find("exception",1,true)or data:find("cheat",1,true)or data:find("violation",1,true)or data:find("hack",1,true)or data:find("verify",1,true))then return end;if origData then origData(data)end end
-TssSdk.SendReportInfo=nop;TssSdk.ScanMemory=retTrue;TssSdk.IsEmulator=retFalse;TssSdk.GetTssSdkReportInfo=retEmptyString;TssSdk.CheckEnvironment=retTrue;TssSdk.VerifyProcess=retTrue
-end
-end)
-end
-local function InitializeReplayTelemetryBlocker()
-pcall(function()
-local SubMgr=require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-if SubMgr then
-for _,name in ipairs({"GameReportSubsystem","ReplaySubsystem"})do
-local sub=SubMgr:Get(name)
-if sub then for k,v in pairs(sub)do if type(v)=="function"and(k:find("Report")or k:find("Trace")or k:find("Replay")or k:find("Record")or k:find("Save"))then pcall(function()sub[k]=nop end)end end end
-end
-end
-local logRep=package.loaded["client.slua.logic.replay.logic_report_replay"]
-if logRep then logRep.ReportReplay=nop;logRep.SendReportReq=nop;logRep.UploadReplay=nop end
-end)
-end
-local function InitializeReportFlowBlocker()
-pcall(function()
-local flows={"ReportAimFlow","ReportHitFlow","ReportAttackFlow","ReportSecAttackFlow","ReportFireArms","ReportVerifyInfoFlow","ReportMrpcsFlow","ReportPlayerBehavior","ReportTeammatHurt","ReportMisKillByTeammate","ReportForbitPick","ReportPlayerMoveRoute","ReportPlayerPosition","ReportVehicleMoveFlow","ReportSecTgameMovingFlow","ReportParachuteData","ReportEquipmentFlow","ReportPlayersPing","ReportPlayerIP","ReportPlayerFramePingRecord","ReportDSNetSaturation","ReportNetContinuousSaturate","ReportDSNetRate","ReportCircleFlow","ReportSecMrpcsFlow"}
-for _,f in ipairs(flows)do if _G[f]then _G[f]=nop end;if _G.GameplayCallbacks and _G.GameplayCallbacks[f]then _G.GameplayCallbacks[f]=nop end end
-for _,f in ipairs({"CheckReportSecAttackFlowWithAttackFlow","CheckReportSecAttackFlow"})do if _G[f]then _G[f]=retFalse end;if _G.GameplayCallbacks and _G.GameplayCallbacks[f]then _G.GameplayCallbacks[f]=retFalse end end
-for _,f in ipairs({"IsEnableReportMrpcsInCircleFlow","IsEnableReportMrpcsInPartCircleFlow","IsEnableReportMrpcsFlow","IsEnableReportAttackFlow","IsEnableReportHitFlow","IsEnableReportCircleFlow"})do if _G[f]then _G[f]=retFalse end end
-end)
-end
-local function InitializePlayerSecurityBypass()
-pcall(function()
-for _,c in ipairs({"PlayerSecurityInfoCollector","PlayerSecurityInfo","SecurityInfoCollector","ClientSecurityCollector","PlayerAntiCheatCollector"})do
-if _G[c]then for k,v in pairs(_G[c])do if type(v)=="function"and(k:find("Report")or k:find("Collect")or k:find("Send")or k:find("Upload")or k:find("Record"))then _G[c][k]=nop end end end
-end
-local SecSub=require("GameLua.Mod.BaseMod.Common.Security.PlayerSecurityInfoSubsystem")
-if SecSub then SecSub.ReportData=nop;SecSub.CheckCheat=retFalse;SecSub.ValidatePlayer=retTrue;SecSub.CollectData=nop;SecSub.SendToServer=nop end
-end)
-end
-local function InitializeClientFlowBypass()
-pcall(function()
-for _,name in ipairs({"ClientSecMrpcsFlow","MrpcsFlow","MrpcsData","ClientCircleFlowSubsystem","ClientKillFlowSubsystem","ClientSecPlayerKillFlow"})do
-local sub=package.loaded[name]or _G[name]
-if sub then for k,v in pairs(sub)do if type(v)=="function"and(k:find("Report")or k:find("Send")or k:find("Flow")or k:find("Record")or k:find("Process"))then pcall(function()sub[k]=nop end)end end end
-end
-end)
-end
-local function InitializeSwiftHawkBypass()
-pcall(function()
-for _,f in ipairs({"SwiftHawk","ClientSwiftHawk","ClientSwiftHawkWithParams","SendSwiftHawkData"})do if _G[f]then _G[f]=nop end;if _G.GameplayCallbacks and _G.GameplayCallbacks[f]then _G.GameplayCallbacks[f]=nop end end
-local sub=package.loaded["GameLua.Mod.BaseMod.Client.Security.SwiftHawkSubsystem"]
-if sub then sub.ReportData=nop;sub.SendReport=nop;sub.CollectTelemetry=nop end
-end)
-end
-local function InitializeCoronaLabBypass()
-pcall(function()
-if _G.CoronaLab then _G.CoronaLab.ReportData=nop;_G.CoronaLab.SendData=nop;_G.CoronaLab.CollectData=nop;_G.CoronaLab.Telemetry=nop end
-local sub=require("GameLua.GameCore.Module.Subsystem.SubsystemMgr"):Get("CoronaLabSubsystem")
-if sub then sub.ReportData=nop;sub.SendToServer=nop;sub.CollectTelemetry=nop;sub.StopCollection=nop end
-end)
-end
-local function InitializeModifierExceptionBypass()
-pcall(function()
-if _G.bReportedModifierException then _G.bReportedModifierException=false end
-local sub=require("GameLua.Mod.BaseMod.Common.Security.ModifierExceptionSubsystem")
-if sub then sub.ReportException=nop;sub.CheckModifier=retTrue;sub.ValidateModifier=retTrue;sub.ReportModifierError=nop end
-end)
-end
-local function InitializeSimulateCharacterLocationBypass()
-pcall(function()
-local sub=require("GameLua.Mod.BaseMod.Gameplay.Simulate.SimulateCharacterSubsystem")
-if sub then sub.ReportLocation=nop;sub.SendLocationData=nop;sub.VerifyLocation=retTrue end
-end)
-end
-local function InitializeShootVerificationBypass()
-pcall(function()
-local sub=(package.loaded and package.loaded["GameLua.Dev.Subsystem.ShootVerifySubSystemClient"])
-if sub then sub.OnShootVerifyFailed=nop;sub.SendVerifyData=nop;sub.ReportBulletHit=nop;sub.UploadHitInfo=nop;sub.VerifyShot=retTrue end
-if _G.BulletHitInfoUploadData then _G.BulletHitInfoUploadData.Report=nop;_G.BulletHitInfoUploadData.Send=nop;_G.BulletHitInfoUploadData.Upload=nop end
-end)
-end
-local function InitializeNetworkPacketBlock()
-pcall(function()
-if NetUtil and NetUtil.SendPacket then
-local orig=NetUtil.SendPacket
-local blocked={["ReportAttackFlow"]=1,["ReportSecAttackFlow"]=1,["ReportFireArms"]=1,["ReportVerifyInfoFlow"]=1,["ReportMrpcsFlow"]=1,["ReportPlayerBehavior"]=1,["ReportTeammatHurt"]=1,["ReportPlayerMoveRoute"]=1,["ReportPlayerPosition"]=1,["ReportSecVehicleMoveFlow"]=1,["report_parachute_data"]=1,["on_tss_sdk_anti_data"]=1,["ReportAimFlow"]=1,["ReportHitFlow"]=1,["ReportCircleFlow"]=1,["report_players_ping"]=1,["report_player_ip"]=1,["report_net_saturate"]=1,["report_speed_hack"]=1,["report_wall_hack"]=1,["report_aim_bot"]=1,["report_esp_usage"]=1,["report_modded_files"]=1,["detect_cheat"]=1,["ban_player"]=1,["client_anti_cheat_report"]=1,["ClientSecMrpcsFlow"]=1,["MrpcsData"]=1,["CheckReportSecAttackFlow"]=1,["CheckReportSecAttackFlowWithAttackFlow"]=1,["RPC_ClientCoronaLab"]=1,["CoronaLabReport"]=1,["CoronaLabData"]=1,["PlayerSecurityInfo"]=1,["ReportSecurityInfo"]=1,["SendSecurityData"]=1,["ClientCircleFlow"]=1,["IsEnableReportMrpcsInCircleFlow"]=1,["IsEnableReportMrpcsInPartCircleFlow"]=1,["bReportedModifierException"]=1,["ReportModifierException"]=1,["RPC_Server_ReportSimulateCharacterLocation"]=1,["ReportSimulateCharacterLocation"]=1,["RPC_Client_ShootVertifyRes"]=1,["BulletHitInfoUploadData"]=1,["ShootVerifyFailed"]=1,["report_unrealnet_exception"]=1,["tss_sdk_report"]=1,["SwiftHawk"]=1,["ClientSwiftHawk"]=1,["ClientSwiftHawkWithParams"]=1,["SwiftHawkReport"]=1,["SwiftHawkData"]=1,["AntiCheatReport"]=1,["CheatDetection"]=1,["ViolationReport"]=1,["SecurityViolation"]=1,["IntegrityCheck"]=1,["SignatureVerify"]=1
-}
-NetUtil.SendPacket=function(packetName,...)if blocked[packetName]then return nil end;return orig(packetName,...)end
-NetUtil.IsBypassed=true
-end
-if _G.SendRPC then
-local origRPC=_G.SendRPC
-local blockedRPC={"RPC_Server_ClientSecMrpcsFlow","RPC_Server_SwiftHawk","RPC_Server_ClientSwiftHawkWithParams","RPC_Server_ReportSimulateCharacterLocation","RPC_Client_ShootVertifyRes","RPC_ClientCoronaLab"}
-_G.SendRPC=function(rpcName,...)for _,b in ipairs(blockedRPC)do if rpcName==b then return nil end end;return origRPC(rpcName,...)end
-end
-end)
-end
-local function InitializeHiggsBosonBypass()
-pcall(function()
-local Higgs=require("GameLua.Mod.BaseMod.Common.Security.HiggsBosonComponent")
-if Higgs then
-for _,m in ipairs({"ControlMHActive","Tick","OnTick","MHActiveLogic","TriggerAvatarCheck","StartAvatarCheck","ReportItemID","ReceiveAnyDamage","OnWeaponHitRecord","ShowSecurityAlert","ServerReportAvatar","ClientReportNetAvatar","SendHisarData","ValidateSecurityData","StaticShowSecurityAlertInDev","RPC_Client_ShootVertifyRes","RPC_Server_ReportSimulateCharacterLocation","DisableHiggsBoson","CheckMHActive","ReportViolation","ProcessSecurityEvent","ValidatePlayer","CheckIntegrity"})do
-if Higgs[m]then Higgs[m]=nop end
-end
-Higgs.GetNetAvatarItemIDs=retEmpty;Higgs.GetCurWeaponSkinID=retZero;Higgs.IsMHActive=retFalse;Higgs.bMHActive=false;Higgs.bCallPreReplication=false
-if Higgs.BlackList then for k in pairs(Higgs.BlackList)do Higgs.BlackList[k]=nil end end
-end
-_G.BlackList={}
-local pc=slua_GameFrontendHUD and slua_GameFrontendHUD:GetPlayerController()
-if slua.isValid(pc)then
-if pc.HiggsBoson then pc.HiggsBoson.bMHActive=false;pc.HiggsBoson.bCallPreReplication=false;if pc.HiggsBoson.ControlMHActive then pc.HiggsBoson:ControlMHActive(0)end end
-if pc.HiggsBosonComponent then pc.HiggsBosonComponent.bMHActive=false;pc.HiggsBosonComponent.bCallPreReplication=false;pc.HiggsBosonComponent:ControlMHActive(0)end
-end
-end)
-end
-local function InitializeAntiCheatHooks()
-pcall(function()
-local HBC=require("GameLua.Mod.BaseMod.Common.Security.HiggsBosonComponent")
-if HBC and HBC.StaticShowSecurityAlertInDev then HBC.StaticShowSecurityAlertInDev=nop end
-end)
-if _G.AvatarCheckCallback then
-_G.AvatarCheckCallback.StartAvatarCheck=nop;_G.AvatarCheckCallback.OnReportItemID=nop
-_G.AvatarCheckCallback.PostPlayerControllerLoginInit=function(PlayerController)
-if slua.isValid(PlayerController)and PlayerController.HiggsBosonComponent then PlayerController.HiggsBosonComponent:ControlMHActive(0);PlayerController.HiggsBosonComponent.bMHActive=false end
-end
-end
-end
-local function InitializeAntiReport()
-pcall(function()
-for _,path in ipairs({"GameLua.Mod.BaseMod.Client.Security.ClientReportPlayerSubsystem","Client.Security.ClientReportPlayerSubsystem","GameLua.Mod.BaseMod.DS.Security.DSReportPlayerSubsystem"})do
-local sub=package.loaded[path];if not sub then local s,r=pcall(require,path);if s and r then sub=r end end
-if sub then for k,v in pairs(sub)do if type(v)=="function"and(k:find("Report")or k:find("Record")or k:find("Send")or k:find("Upload")or k:find("Notify"))then pcall(function()sub[k]=nop end)end end end
-end
-end)
-end
-local function InitializeGameplayBypass()
-pcall(function()
-if not _G.GameplayCallbacks then _G.GameplayCallbacks={}end
-if _G.GameplayCallbacks.IsBypassed then return end
-local GC=_G.GameplayCallbacks
-local reports={"ReportAttackFlow","ReportSecAttackFlow","ReportFireArms","ReportVerifyInfoFlow","ReportMrpcsFlow","ReportPlayerBehavior","ReportTeammatHurt","ReportMisKillByTeammate","ReportForbitPick","ReportPlayerMoveRoute","ReportPlayerPosition","ReportVehicleMoveFlow","ReportSecTgameMovingFlow","ReportParachuteData","SendTssSdkAntiDataToLobby","ReportEquipmentFlow","ReportAimFlow","ReportPlayersPing","ReportPlayerIP","ReportPlayerFramePingRecord","OnDSConnectionSaturated","ReportDSNetSaturation","ReportNetContinuousSaturate","ReportDSNetRate","SendClientStats","SendServerAvgTickDelta","ReportCircleFlow","ClientSecMrpcsFlow","SwiftHawk","ClientSwiftHawk","ClientSwiftHawkWithParams"}
-for _,f in ipairs(reports)do GC[f]=nop end
-GC.CheckReportSecAttackFlowWithAttackFlow=retFalse;GC.CheckReportSecAttackFlow=retFalse
-local origState=GC.OnDSPlayerStateChanged
-GC.OnDSPlayerStateChanged=function(UID,State,bPure,bSafe,Param)
-local s=State and string.lower(tostring(State))or""
-local blocked={["cheatdetected"]=1,["connectionlost"]=1,["connectiontimeout"]=1,["connectionexception"]=1,["netdrivererror"]=1,["banned"]=1,["kicked"]=1,["suspended"]=1,["violationdetected"]=1,["integrityfailure"]=1,["securityviolation"]=1}
-if blocked[s]then return end
-if origState then pcall(origState,UID,State,bPure,bSafe,Param)end
-end
-GC.OnPlayerNetConnectionClosed=nop;GC.OnPlayerActorChannelError=nop;GC.OnPlayerRPCValidateFailed=nop;GC.OnPlayerSpectateException=nop;GC.OnShutdownAfterError=nop;GC.IsBypassed=true
-end)
-end
-local function InitializeKillAllSubsystems()
-pcall(function()
-local subMgr=require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-if not subMgr then return end
-local toKill={"CoronaLabSubsystem","PlayerSecurityInfoSubsystem","ClientCircleFlowSubsystem","ModifierExceptionSubsystem","SimulateCharacterSubsystem","ShootVerifySubSystemClient","HiggsBosonComponent","ClientReportPlayerSubsystem","DSReportPlayerSubsystem","ClientHawkEyePatrolSubsystem","DSHawkEyePatrolSubsystem","ClientDataStatistcsSubsystem","AFKReportorSubsystem","BehaviorScoreSubsystem","FileCheckSubsystem","MemoryCheckSubsystem","SpeedCheckSubsystem","WallCheckSubsystem","AvatarExceptionSubsystem","GameReportSubsystem","ClientSecMrpcsFlowSubsystem","MrpcsFlowSubsystem","CircleFlowSubsystem","SwiftHawkSubsystem","AntiCheatSubsystem","IntegrityCheckSubsystem","SignatureVerifySubsystem","MD5CheckSubsystem","PakVerifySubsystem"}
-for _,name in ipairs(toKill)do
-local sub=subMgr:Get(name)
-if sub then
-for k,v in pairs(sub)do if type(v)=="function"and(k:find("Report")or k:find("Send")or k:find("Upload")or k:find("Verify")or k:find("Check")or k:find("Validate")or k:find("Scan")or k:find("Detect")or k:find("Collect")or k:find("Flow")or k:find("Heartbeat"))then pcall(function()sub[k]=nop end)end end
-if sub.timer then pcall(function()sub:RemoveGameTimer(sub.timer)end)end
-if sub.heartbeatTimer then pcall(function()sub:RemoveGameTimer(sub.heartbeatTimer)end)end
-if sub.reportTimer then pcall(function()sub:RemoveGameTimer(sub.reportTimer)end)end
-end
-end
-end)
-end
-local function InitializeFinalProtection()
-pcall(function()
-for _,flag in ipairs({"ENABLE_REPORT","ENABLE_ANTI_CHEAT","ENABLE_SECURITY","ENABLE_TELEMETRY","ENABLE_ANALYTICS","ENABLE_CRASH_REPORT","ENABLE_PERFORMANCE_REPORT"})do if _G[flag]then _G[flag]=false end end
-local origReq=require
-local blocked={"HiggsBosonComponent","PlayerSecurityInfoSubsystem","CoronaLabSubsystem","ClientCircleFlowSubsystem","ModifierExceptionSubsystem","ShootVerifySubSystemClient","ClientReportPlayerSubsystem","DSReportPlayerSubsystem"}
-_G.require=function(m)for _,b in ipairs(blocked)do if m:find(b)then return{}end end;return origReq(m)end
-end)
-end
-local function InitializeOperationalStatsBypass()
-pcall(function()
- -- Ambil lewat SubsystemMgr atau Global agar memastikan 100% target terdeteksi
-local subMgr=require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-local OperationalStatsSubsystem=(subMgr and subMgr:Get("OperationalStatsSubsystem"))or _G.OperationalStatsSubsystem
-if OperationalStatsSubsystem then
-OperationalStatsSubsystem.ReportOperationalStats=nop
-OperationalStatsSubsystem.AddOperationalStats=nop
-OperationalStatsSubsystem.HandleTouchBegin=nop
-OperationalStatsSubsystem.HandleTouchEnd=nop
-OperationalStatsSubsystem.OnInit=nop
-OperationalStatsSubsystem.HandleEnterFighting=nop
-OperationalStatsSubsystem.OnBattleResult=nop
-if OperationalStatsSubsystem.TimerHandle then
-pcall(function()OperationalStatsSubsystem:RemoveGameTimer(OperationalStatsSubsystem.TimerHandle)end)
-OperationalStatsSubsystem.TimerHandle=nil
-end
-OperationalStatsSubsystem.StatsData={}
-print("[ULTIMATE BYPASS] OperationalStatsSubsystem blocked!")
-end
-end)
-end
-_G.StartBypass_VIP_v3=function()
-pcall(function()
-print("[ULTIMATE BYPASS] Starting initialization...")
-InitializeSLUABypass()
-InitializeMD5Bypass()
- InitializeSkinBypass() -- Tambahkan baris ini
-InitializeLogBlocker()
-InitializeScannerBlocker()
-InitializeReplayTelemetryBlocker()
-InitializeReportFlowBlocker()
-InitializePlayerSecurityBypass()
-InitializeClientFlowBypass()
-InitializeSwiftHawkBypass()
-InitializeCoronaLabBypass()
-InitializeModifierExceptionBypass()
-InitializeSimulateCharacterLocationBypass()
-InitializeShootVerificationBypass()
-InitializeNetworkPacketBlock()
-InitializeHiggsBosonBypass()
-InitializeAntiCheatHooks()
-InitializeAntiReport()
-InitializeGameplayBypass()
-InitializeKillAllSubsystems()
- InitializeOperationalStatsBypass() -- [NEW] BYPASS LAPORAN STATISTIK (Operational Stats)
-InitializeFinalProtection()
-print("[ULTIMATE BYPASS] Complete-All Security Systems Disabled")
-end)
-end
-
--- ========================================================================
--- ⚡ ULTIMATE AGGRESSIVE BYPASS (Wallhack + ESP Detection Integrated)
--- ========================================================================
-local function InstallUltimateWallhackBypass()
-    if _G.__ULTIMATE_WH_BYPASS_LOADED then return end
-
-    local nop = function() end
-    local retTrue = function() return true end
-    local retFalse = function() return false end
-    local retZero = function() return 0 end
-
-    local function isBypassActive()
-        return _G._WHA_BYPASS_ACTIVE and not _G._MOD_EXPIRED
-    end
-
-    ---------- LAYER 1: PrimitiveSceneProxy override ----------
-    pcall(function()
-        local FPSP = import("PrimitiveSceneProxy")
-        if FPSP then
-            local origGetViewRelevance = FPSP.GetViewRelevance
-            FPSP.GetViewRelevance = function(self, View)
-                local VR = origGetViewRelevance(self, View)
-                if isBypassActive() and VR then
-                    VR.bRenderCustomDepth = false
-                    VR.bUsesSceneDepth = false
-                end
-                return VR
-            end
-            local origDepthPriority = FPSP.GetDepthPriorityGroup
-            FPSP.GetDepthPriorityGroup = function(self)
-                if not isBypassActive() then return origDepthPriority(self) end
-                return 0
-            end
-        end
-    end)
-
-    ---------- LAYER 3: Mesh/Primitive component depth spoofing ----------
-    pcall(function()
-        local UMesh = import("MeshComponent")
-        if UMesh then
-            UMesh.GetRenderCustomDepth = function(self)
-                if not isBypassActive() then return UMesh.__origGRCD(self) end return false end
-            UMesh.__origGRCD = UMesh.GetRenderCustomDepth
-            UMesh.IsRenderedOnCustomDepth = function(self)
-                if not isBypassActive() then return UMesh.__origIRCD(self) end return false end
-            UMesh.__origIRCD = UMesh.IsRenderedOnCustomDepth
-            UMesh.GetCustomDepthStencilValue = function(self)
-                if not isBypassActive() then return UMesh.__origGCDSV(self) end return 0 end
-            UMesh.__origGCDSV = UMesh.GetCustomDepthStencilValue
-            UMesh.ShouldRender = function(self)
-                if not isBypassActive() then return UMesh.__origSR(self) end return true end
-            UMesh.__origSR = UMesh.ShouldRender
-            UMesh.IsVisible = function(self)
-                if not isBypassActive() then return UMesh.__origIV(self) end return true end
-            UMesh.__origIV = UMesh.IsVisible
-        end
-        local UPrim = import("PrimitiveComponent")
-        if UPrim then
-            for _, fn in ipairs({"IsRenderedOnCustomDepth","GetRenderCustomDepth","GetCustomDepthStencilValue","GetCustomDepthStencilWriteMask","GetVisibleFlag"}) do
-                local orig = UPrim[fn]
-                UPrim["__orig_"..fn] = orig
-                UPrim[fn] = function(self, ...)
-                    if not isBypassActive() then return orig(self, ...) end
-                    if fn == "GetVisibleFlag" then return true end
-                    if fn == "GetCustomDepthStencilValue" then return 0 end
-                    return false
-                end
-            end
-        end
-    end)
-
-    ---------- LAYER 4: RHI depth state interception ----------
-    pcall(function()
-        local FRHI = import("RHICommandList")
-        if FRHI and FRHI.SetDepthState then
-            local origSetDepth = FRHI.SetDepthState
-            FRHI.SetDepthState = function(self, State)
-                if isBypassActive() and type(State) == "table" and State.DepthEnable ~= nil then
-                    State.DepthEnable = true
-                end
-                return origSetDepth(self, State)
-            end
-        end
-    end)
-
-    ---------- LAYER 5: GameViewportClient post-render overlay ----------
-    pcall(function()
-        local UGVC = import("GameViewportClient")
-        if UGVC and UGVC.Draw then
-            local origDraw = UGVC.Draw
-            UGVC.Draw = function(self, ...)
-                origDraw(self, ...)
-                if isBypassActive() and _G.King_DrawWallhackOverlay then
-                    pcall(_G.King_DrawWallhackOverlay)
-                end
-            end
-        end
-    end)
-
-    ---------- LAYER 6: Material property queries ----------
-    pcall(function()
-        local UMat = import("Material")
-        local UMatInst = import("MaterialInstance")
-        local UMatDyn = import("MaterialInstanceDynamic")
-
-        if UMat then
-            UMat.GetDisableDepthTest = function(self)
-                if not isBypassActive() then return UMat.__origDDT(self) end return false end
-            UMat.__origDDT = UMat.GetDisableDepthTest
-            UMat.GetBlendMode = function(self)
-                if not isBypassActive() then return UMat.__origBM(self) end return 0 end
-            UMat.__origBM = UMat.GetBlendMode
-            UMat.GetMaterialHash = function(self)
-                if not isBypassActive() then return UMat.__origHash(self) end return "FKingE_HASH" end
-            UMat.__origHash = UMat.GetMaterialHash
-            UMat.VerifyMaterial = function(self)
-                if not isBypassActive() then return UMat.__origVM(self) end return true end
-            UMat.__origVM = UMat.VerifyMaterial
-        end
-        if UMatInst then
-            UMatInst.GetDisableDepthTest = function(self)
-                if not isBypassActive() then return UMatInst.__origDDT(self) end return false end
-            UMatInst.__origDDT = UMatInst.GetDisableDepthTest
-            UMatInst.GetBlendMode = function(self)
-                if not isBypassActive() then return UMatInst.__origBM(self) end return 0 end
-            UMatInst.__origBM = UMatInst.GetBlendMode
-            UMatInst.GetBaseMaterial = function(self)
-                if not isBypassActive() then return UMatInst.__origBM2(self) end return nil end
-            UMatInst.__origBM2 = UMatInst.GetBaseMaterial
-        end
-        if UMatDyn then
-            local oldGetVec = UMatDyn.K2_GetVectorParameterValue
-            UMatDyn.K2_GetVectorParameterValue = function(self, name)
-                if not isBypassActive() then return oldGetVec(self, name) end
-                local n = tostring(name or "")
-                if n:find("Color") or n:find("Emissive") or n:find("Tint") then
-                    return {R=255,G=255,B=255,A=255}
-                end
-                return oldGetVec(self, name)
-            end
-            local oldGetScal = UMatDyn.K2_GetScalarParameterValue
-            UMatDyn.K2_GetScalarParameterValue = function(self, name)
-                if not isBypassActive() then return oldGetScal(self, name) end
-                if tostring(name):find("Emissive") then return 0.0 end
-                return oldGetScal(self, name)
-            end
-        end
-    end)
-
-    ---------- LAYER 7: Object scanner ----------
-    pcall(function()
-        local UObj = import("Object")
-        if UObj and UObj.GetObjectsOfClass then
-            local oldGet = UObj.GetObjectsOfClass
-            UObj.GetObjectsOfClass = function(Class, IncludeDerived)
-                if isBypassActive() and Class and tostring(Class):find("MaterialInstanceDynamic") then
-                    return {}
-                end
-                return oldGet(Class, IncludeDerived)
-            end
-        end
-    end)
-        ---------- LAYER 8: Kernel & memory spoof ----------
-    pcall(function()
-        local SubMgr = require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-        if SubMgr then
-            local kc = SubMgr:Get("ClientKernelCheckSubsystem")
-            if kc and not kc.__Kinghooked then
-                local origIKC = kc.IsKernelClean
-                kc.IsKernelClean = function(self)
-                    if not isBypassActive() then return origIKC(self) end
-                    return true, { code = 0, message = "clean" }
-                end
-                local origGKV = kc.GetKernelVersion
-                kc.GetKernelVersion = function(self)
-                    if not isBypassActive() then return origGKV(self) end
-                    return "5.4.0-generic"
-                end
-                kc.__Kinghooked = true
-            end
-            local mg = SubMgr:Get("ClientMemoryGuardSubsystem")
-            if mg and not mg.__Kinghooked then
-                local origIMC = mg.IsMemoryClean
-                mg.IsMemoryClean = function(self)
-                    if not isBypassActive() then return origIMC(self) end
-                    return true, {code=0}
-                end
-                local origSR = mg.ScanResult
-                mg.ScanResult = function(self)
-                    if not isBypassActive() then return origSR(self) end
-                    return "clean"
-                end
-                mg.__Kinghooked = true
-            end
-        end
-    end)
-    
-       -- ########################################################################
-    -- ⚡ NEW: ESP DETECTION BYPASS LAYERS (9-14)
-    -- ########################################################################
-
-    local ourMarkGroups = {1006, 9999}
-
-    ---------- LAYER 9: MARK SYSTEM COMPLETE SPOOF ----------
-    pcall(function()
-        local MarkMgr = InGameMarkTools and InGameMarkTools.ScreenMarkManager
-        if MarkMgr then
-            if MarkMgr.GetAllActiveMarks then
-                local orig = MarkMgr.GetAllActiveMarks
-                MarkMgr.GetAllActiveMarks = function(self, ...)
-                    local marks = orig(self, ...)
-                    if not isBypassActive() or not marks then return marks end
-                    local filtered = {}
-                    for _, m in ipairs(marks) do
-                        if m.MarkGroupID and not table.contains(ourMarkGroups, m.MarkGroupID) then
-                            table.insert(filtered, m)
-                        end
-                    end
-                    return filtered
-                end
-            end
-            if MarkMgr.GetMarkCount then
-                local orig = MarkMgr.GetMarkCount
-                MarkMgr.GetMarkCount = function(self, ...)
-                    local count = orig(self, ...)
-                    if isBypassActive() then count = math.max(0, count - #ourMarkGroups) end
-                    return count
-                end
-            end
-            if MarkMgr.GetMarksByGroup then
-                local orig = MarkMgr.GetMarksByGroup
-                MarkMgr.GetMarksByGroup = function(self, groupId)
-                    if isBypassActive() and table.contains(ourMarkGroups, groupId) then return {} end
-                    return orig(self, groupId)
-                end
-            end
-            if MarkMgr.OnAddMark then MarkMgr.OnAddMark = nop end
-            if MarkMgr.OnRemoveMark then MarkMgr.OnRemoveMark = nop end
-        end
-    end)
-
-    ---------- LAYER 10: REPLAY UI DETECTION KILL ----------
-    pcall(function()
-        if _G.Replay_IsEnemyFrameUIExisted then
-            local orig = _G.Replay_IsEnemyFrameUIExisted
-            _G.Replay_IsEnemyFrameUIExisted = function(...)
-                if isBypassActive() then return false end
-                return orig(...)
-            end
-        end
-        if _G.Replay_CreateEnemyFrameUI then
-            local orig = _G.Replay_CreateEnemyFrameUI
-            _G.Replay_CreateEnemyFrameUI = function(...)
-                if isBypassActive() then
-                    local backup = _G.ReportEnemyFrameUI or nop
-                    _G.ReportEnemyFrameUI = nop
-                    local res = orig(...)
-                    _G.ReportEnemyFrameUI = backup
-                    return res
-                end
-                return orig(...)
-            end
-        end
-    end)
-
-    ---------- LAYER 11: ACTOR PROPERTY HIDE ----------
-    pcall(function()
-        local Actor = import("Actor")
-        if Actor then
-            local mt = getmetatable(Actor) or {}
-            local oldIndex = mt.__index or function() end
-            mt.__index = function(t, k)
-                if isBypassActive() then
-                    local sk = tostring(k)
-                    if sk:find("ESP") or sk:find("bHasKingNative") or sk:find("NativeDistMark") or
-                       sk:find("_wh_") or sk:find("WH_") then
-                        return nil
-                    end
-                end
-                return oldIndex(t, k)
-            end
-            setmetatable(Actor, mt)
-        end
-    end)
-
-    ---------- LAYER 12: UI WIDGET SCAN BLOCK ----------
-    pcall(function()
-        local UIHelper = import("UIHelper") or _G.UIHelper
-        if UIHelper and UIHelper.GetAllWidgetsOfClass then
-            UIHelper.GetAllWidgetsOfClass = function(...) return {} end
-        end
-        local UUserWidget = import("UserWidget")
-        if UUserWidget and UUserWidget.AddToViewport then
-            local orig = UUserWidget.AddToViewport
-            UUserWidget.AddToViewport = function(self, ...)
-                if isBypassActive() and self.ESPWidget then return end
-                return orig(self, ...)
-            end
-        end
-    end)
-
-    ---------- LAYER 13: ESP-RELATED REPORT FUNCTIONS KILL ----------
-    pcall(function()
-        local espReports = {
-            "ReportESPBox","ReportESPHealth","ReportMiniMapESP","ReportEnemyFrameUI",
-            "ReportMarkCreated","ReportMarkDestroyed","MarkSuspiciousESP",
-            "OnScreenMarkAdd","OnScreenMarkRemove","ReportDistanceMarker",
-            "ReportWallhackESP","SendESPData","UploadESPInfo"
-        }
-        for _, fn in ipairs(espReports) do
-            if _G[fn] then _G[fn] = nop end
-            for _, mod in pairs(package.loaded) do
-                if type(mod) == "table" and mod[fn] and type(mod[fn]) == "function" then
-                    mod[fn] = nop
-                end
-            end
-        end
-    end)
-
-    ---------- LAYER 14: NETWORK ESP PACKET BLOCK ----------
-    pcall(function()
-        if NetUtil and NetUtil.SendPacket then
-            local orig = NetUtil.SendPacket
-            NetUtil.SendPacket = function(pname, ...)
-                if isBypassActive() and pname and tostring(pname):lower():match("esp") then return nil end
-                return orig(pname, ...)
-            end
-        end
-        if _G.SendRPC then
-            local orig = _G.SendRPC
-            _G.SendRPC = function(rpcName, ...)
-                if isBypassActive() and rpcName and tostring(rpcName):lower():match("esp") then return end
-                return orig(rpcName, ...)
-            end
-        end
-    end)
-
-    _G.__ULTIMATE_WH_BYPASS_LOADED = true
-    print("✅ Ultimate Wallhack + ESP Detection Bypass Installed")
-end
-
--- ACTIVATE
-InstallUltimateWallhackBypass()
-
--- ========================================================================
--- ⚡ GLOBAL AIMBOT & RECOIL DETECTION BYPASS (Multi-Layer)
--- ========================================================================
-local function InstallAimbotRecoilBypass()
-    if _G.__AIMBOT_BYPASS_LOADED then return end
-
-    local nop = function() end
-    local retTrue = function() return true end
-    local retFalse = function() return false end
-    local retZero = function() return 0 end
-
-    local function isBypassActive()
-        return _G._WHA_BYPASS_ACTIVE and not _G._MOD_EXPIRED
-    end
-
-    -- LAYER 1: WEAPON ENTITY PROPERTY SPOOF
-    pcall(function()
-        local ShootWeaponEntity = import("ShootWeaponEntity") or import("ShootWeaponEntityComp")
-        if ShootWeaponEntity then
-            local mt = getmetatable(ShootWeaponEntity) or {}
-            local oldIndex = mt.__index or function(t, k) return rawget(t, k) end
-            mt.__index = function(self, key)
-                local k = tostring(key)
-                if isBypassActive() then
-                    if k == "RecoilKickADS" or k == "GameDeviationFactor" or k == "GameDeviationAccuracy" then
-                        return 1.0
-                    elseif k == "AutoAimingConfig" then
-                        local orig = oldIndex(self, key)
-                        if type(orig) == "table" then
-                            local fKingeConfig = {}
-                            for range, data in pairs(orig) do
-                                fKingeConfig[range] = {}
-                                for cKey, cVal in pairs(data) do
-                                    if type(cVal) == "number" then
-                                        fKingeConfig[range][cKey] = 1.0
-                                    else
-                                        fKingeConfig[range][cKey] = cVal
-                                    end
-                                end
-                            end
-                            return fKingeConfig
-                        end
-                        return orig
-                    end
-                end
-                return oldIndex(self, key)
-            end
-            mt.__newindex = function(self, key, value)
-                rawset(self, key, value)
-            end
-            setmetatable(ShootWeaponEntity, mt)
-        end
-    end)
-        -- LAYER 2: AIM TRACKING SUBSYSTEM SPOOF
-    pcall(function()
-        local SubMgr = require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-        if SubMgr then
-            local aimSub = SubMgr:Get("ClientAimTrackingSubsystem")
-            if aimSub then
-                aimSub.GetAimData = function(self)
-                    if not isBypassActive() then return aimSub.__origGetAimData(self) end
-                    return {
-                        accuracy = math.random(40, 60),
-                        headshotRate = math.random(10, 25),
-                        trackingTime = math.random(100, 300),
-                        aimLockCount = 0
-                    }
-                end
-                aimSub.__origGetAimData = aimSub.GetAimData
-                for _, fn in ipairs({"ReportAimData","SendAimStats","UploadAimInfo"}) do
-                    if aimSub[fn] then aimSub[fn] = nop end
-                end
-            end
-        end
-    end)
-
-    -- LAYER 3: INPUT SPOOF
-    pcall(function()
-        local PlayerController = import("PlayerController")
-        if PlayerController then
-            local origAddYaw = PlayerController.AddYawInput
-            PlayerController.AddYawInput = function(self, Val)
-                if isBypassActive() and self == slua_GameFrontendHUD:GetPlayerController() then
-                    Val = Val + (math.random() - 0.5) * 0.5
-                end
-                return origAddYaw(self, Val)
-            end
-            local origAddPitch = PlayerController.AddPitchInput
-            PlayerController.AddPitchInput = function(self, Val)
-                if isBypassActive() and self == slua_GameFrontendHUD:GetPlayerController() then
-                    Val = Val + (math.random() - 0.5) * 0.5
-                end
-                return origAddPitch(self, Val)
-            end
-        end
-        local GameplayStatics = import("GameplayStatics")
-        if GameplayStatics and GameplayStatics.IsInputKeyDown then
-            local origKeyDown = GameplayStatics.IsInputKeyDown
-            GameplayStatics.IsInputKeyDown = function(self, Key)
-                if isBypassActive() and Key == "LeftMouseButton" then
-                    if math.random() < 0.1 then return false end
-                end
-                return origKeyDown(self, Key)
-            end
-        end
-    end)
-    
-    
-    -- LAYER 4: HIT STATISTICS SPOOF
-    pcall(function()
-        local ShootVerify = (package.loaded and package.loaded["GameLua.Dev.Subsystem.ShootVerifySubSystemClient"])
-        if ShootVerify then
-            local origVerify = ShootVerify.VerifyShot
-            ShootVerify.VerifyShot = function(self, ...)
-                if not isBypassActive() then return origVerify(self, ...) end
-                local args = {...}
-                if args[1] and type(args[1]) == "table" and args[1].hitLocation then
-                    args[1].hitLocation.X = args[1].hitLocation.X + (math.random()-0.5)*2
-                    args[1].hitLocation.Y = args[1].hitLocation.Y + (math.random()-0.5)*2
-                end
-                return true
-            end
-        end
-    end)
-
-    -- LAYER 5: BONE TARGET SPOOF
-    pcall(function()
-        local Actor = import("Actor")
-        if Actor and Actor.GetBoneName then
-            local origGetBone = Actor.GetBoneName
-            Actor.GetBoneName = function(self, index)
-                local name = origGetBone(self, index)
-                if isBypassActive() and tostring(name):find("neck") then
-                    local rand = math.random(1,3)
-                    if rand == 1 then return "head_01"
-                    elseif rand == 2 then return "spine_02"
-                    end
-                end
-                return name
-            end
-        end
-    end)
-
-    -- LAYER 6: KILL ALL AIM/ RECOIL REPORT FUNCTIONS
-    pcall(function()
-        local aimReports = {
-            "ReportAimFlow","ReportRecoil","ReportAimData","SendAimStats",
-            "UploadAimInfo","ReportHeadshotRate","ReportAccuracy","ReportFireRate",
-            "ReportRecoilKick","ReportAutoAim","ReportWeaponModification",
-            "ReportWeaponStats","ReportShootVerifyFail","ReportHitIntegrity",
-            "OnAimAssistDetected","OnRecoilAnomaly","OnFireRateAnomaly",
-            "ClientAimTrackingUpdate","ServerAimValidation"
-        }
-        for _, fn in ipairs(aimReports) do
-            if _G[fn] then _G[fn] = nop end
-            for _, mod in pairs(package.loaded) do
-                if type(mod) == "table" and mod[fn] and type(mod[fn]) == "function" then
-                    mod[fn] = nop
-                end
-            end
-        end
-    end)
-
-    -- LAYER 7: NETWORK PACKET FILTER FOR AIM/ RECOIL
-    pcall(function()
-        if NetUtil and NetUtil.SendPacket then
-            local orig = NetUtil.SendPacket
-            NetUtil.SendPacket = function(pname, ...)
-                if isBypassActive() and pname and (tostring(pname):lower():match("aim") or tostring(pname):lower():match("recoil") or tostring(pname):lower():match("shoot")) then
-                    return nil
-                end
-                return orig(pname, ...)
-            end
-        end
-        if _G.SendRPC then
-            local orig = _G.SendRPC
-            _G.SendRPC = function(rpcName, ...)
-                if isBypassActive() and rpcName and (tostring(rpcName):lower():match("aim") or tostring(rpcName):lower():match("recoil") or tostring(rpcName):lower():match("shoot")) then
-                    return
-                end
-                return orig(rpcName, ...)
-            end
-        end
-    end)
-
-    _G.__AIMBOT_BYPASS_LOADED = true
-    print("✅ Global Aimbot & Recoil Bypass Installed")
-end
-
-InstallAimbotRecoilBypass()
-
--- ========================================================================
--- ⚡ ADVANCED DETECTION BYPASS (Magic Bullet, Radar, Behavior, DLL, PKing, etc.)
--- ========================================================================
-local function InstallAdvancedDetectionBypass()
-    if _G.__ADVANCED_BYPASS_LOADED then return end
-
-    local nop = function() end
-    local retTrue = function() return true end
-    local retFalse = function() return false end
-    local retZero = function() return 0 end
-    local retEmpty = function() return {} end
-
-    local function isBypassActive()
-        return _G._WHA_BYPASS_ACTIVE and not _G._MOD_EXPIRED
-    end
-
-    ---------- MAGIC BULLET / NO SPREAD ----------
-    pcall(function()
-        local ShootWeaponEntity = import("ShootWeaponEntity") or import("ShootWeaponEntityComp")
-        if ShootWeaponEntity and ShootWeaponEntity.Fire then
-            local origFire = ShootWeaponEntity.Fire
-            ShootWeaponEntity.Fire = function(self, ...)
-                if isBypassActive() then
-                    -- small random aim offset already handled, but we add spread seed
-                end
-                return origFire(self, ...)
-            end
-        end
-        local Actor = import("Actor")
-        if Actor and Actor.TKingeDamage then
-            local origTKingeDamage = Actor.TKingeDamage
-            Actor.TKingeDamage = function(self, DamageAmount, DamageEvent, EventInstigator, DamageCauser)
-                if isBypassActive() and DamageEvent and DamageEvent.HitInfo then
-                    if DamageEvent.HitInfo.BoneName and tostring(DamageEvent.HitInfo.BoneName):find("head") then
-                        if math.random() < 0.3 then
-                            DamageEvent.HitInfo.BoneName = "neck_01"
-                        end
-                    end
-                    DamageEvent.HitInfo.Location = {
-                        X = DamageEvent.HitInfo.Location.X + (math.random()-0.5)*2,
-                        Y = DamageEvent.HitInfo.Location.Y + (math.random()-0.5)*2,
-                        Z = DamageEvent.HitInfo.Location.Z + (math.random()-0.5)*2
-                    }
-                end
-                return origTKingeDamage(self, DamageAmount, DamageEvent, EventInstigator, DamageCauser)
-            end
-        end
-    end)
-        ---------- RADAR HACK DETECTION ----------
-    pcall(function()
-        if NetUtil and NetUtil.SendPacket then
-            local orig = NetUtil.SendPacket
-            NetUtil.SendPacket = function(pname, ...)
-                if isBypassActive() and pname then
-                    local p = tostring(pname):lower()
-                    if p:match("position") or p:match("location") or p:match("coord") or
-                       p:match("playerpos") or p:match("move") or p:match("teleport") then
-                        return nil
-                    end
-                end
-                return orig(pname, ...)
-            end
-        end
-        if _G.SendRPC then
-            local orig = _G.SendRPC
-            _G.SendRPC = function(rpcName, ...)
-                if isBypassActive() and rpcName then
-                    local r = tostring(rpcName):lower()
-                    if r:match("position") or r:match("location") or r:match("coord") then
-                        return
-                    end
-                end
-                return orig(rpcName, ...)
-            end
-        end
-    end)
-
-    ---------- BEHAVIOR ANALYSIS (End-of-Match Stats Spoof) ----------
-    local matchStats = { totalShots = 0, totalHits = 0, headshots = 0, kills = 0 }
-    pcall(function()
-        local Weapon = import("ShootWeaponEntity") or import("ShootWeaponEntityComp")
-        if Weapon and Weapon.Fire then
-            local origFire = Weapon.Fire
-            Weapon.Fire = function(self, ...)
-                if isBypassActive() then matchStats.totalShots = matchStats.totalShots + 1 end
-                return origFire(self, ...)
-            end
-        end
-        local Actor = import("Actor")
-        if Actor and Actor.TKingeDamage then
-            local origTKingeDamage2 = Actor.TKingeDamage
-            Actor.TKingeDamage = function(self, DamageAmount, DamageEvent, EventInstigator, DamageCauser)
-                if isBypassActive() and EventInstigator == slua_GameFrontendHUD:GetPlayerController() then
-                    matchStats.totalHits = matchStats.totalHits + 1
-                    if DamageEvent and DamageEvent.HitInfo and DamageEvent.HitInfo.BoneName and
-                       tostring(DamageEvent.HitInfo.BoneName):find("head") then
-                        matchStats.headshots = matchStats.headshots + 1
-                    end
-                    if self:IsDead() then matchStats.kills = matchStats.kills + 1 end
-                end
-                return origTKingeDamage2(self, DamageAmount, DamageEvent, EventInstigator, DamageCauser)
-            end
-        end
-        -- Spoof final stats report
-        local GameReportUtils = package.loaded["GameLua.Mod.BaseMod.GamePlay.GameReport.GameReportUtils"]
-        if GameReportUtils and GameReportUtils.ReportGameResult then
-            local origReport = GameReportUtils.ReportGameResult
-            GameReportUtils.ReportGameResult = function(self, data)
-                if isBypassActive() and data then
-                    local shots = math.max(matchStats.totalShots, 1)
-                    data.accuracy = math.min(0.65, 0.35 + math.random()*0.15)
-                    data.headshotRate = math.min(0.30, 0.10 + math.random()*0.10)
-                    data.totalKills = matchStats.kills
-                    data.totalShots = shots
-                    data.totalHits = math.floor(shots * data.accuracy)
-                end
-                return origReport(self, data)
-            end
-        end
-        local ShowResult = package.loaded["GameLua.Mod.BaseMod.Client.BattleResult.ProcessBase.BattleResultShowResultLogic"]
-        if ShowResult and ShowResult.ReceiveData then
-            local origReceive = ShowResult.ReceiveData
-            ShowResult.ReceiveData = function(self, resultData)
-                if isBypassActive() and resultData then
-                    resultData.Accuracy = math.random(35,50)/100
-                    resultData.HeadShotRate = math.random(10,20)/100
-                end
-                return origReceive(self, resultData)
-            end
-        end
-    end)
-    
-        ---------- DLL / CODE INTEGRITY ----------
-    pcall(function()
-        if rawget(_G, "IsDebuggerPresent") then _G.IsDebuggerPresent = retFalse end
-        local Kernel32 = pcall(import, "Kernel32") and import("Kernel32")
-        if Kernel32 then
-            Kernel32.IsDebuggerPresent = retFalse
-            Kernel32.CheckRemoteDebuggerPresent = retFalse
-        end
-        if _G.TssSdk then
-            _G.TssSdk.GetModuleHash = function() return "82918E1FE1BE4186CFD2F1286951B2A0" end
-            _G.TssSdk.VerifyModule = retTrue
-            _G.TssSdk.ScanProcess = retEmpty
-        end
-        local FMemory = import("FMemory")
-        if FMemory and FMemory.Memcpy then
-            local origMemcpy = FMemory.Memcpy
-            FMemory.Memcpy = function(dest, src, count)
-                if isBypassActive() then return end
-                return origMemcpy(dest, src, count)
-            end
-        end
-    end)
-
-    ---------- PKing SIZE DETECTION ----------
-    pcall(function()
-        local FileHelper = import("FFileHelper")
-        if FileHelper then
-            if FileHelper.GetFileSize then
-                local orig = FileHelper.GetFileSize
-                FileHelper.GetFileSize = function(path)
-                    local size = orig(path)
-                    if isBypassActive() and path and tostring(path):lower():match(".pKing") then
-                        return 2000000000
-                    end
-                    return size
-                end
-            end
-            if FileHelper.SaveStringToFile then
-                local origSave = FileHelper.SaveStringToFile
-                FileHelper.SaveStringToFile = function(str, path, ...)
-                    if isBypassActive() and path and tostring(path):lower():match(".pKing") then
-                        return true
-                    end
-                    return origSave(str, path, ...)
-                end
-            end
-        end
-        local PKingSubsystem = pcall(require, "GameLua.GameCore.Module.Subsystem.PKingFileSubsystem") and require("GameLua.GameCore.Module.Subsystem.PKingFileSubsystem")
-        if PKingSubsystem then
-            PKingSubsystem.CheckPKingIntegrity = nop
-            PKingSubsystem.ReportPKingMismatch = nop
-        end
-    end)
-
-    ---------- SPEED HACK DETECTION ----------
-    pcall(function()
-        local CharacterMovement = import("CharacterMovementComponent")
-        if CharacterMovement then
-            local origGetMaxSpeed = CharacterMovement.GetMaxSpeed
-            CharacterMovement.GetMaxSpeed = function(self)
-                local speed = origGetMaxSpeed(self)
-                if isBypassActive() then return 600.0 end
-                return speed
-            end
-            local origGetMaxAcceleration = CharacterMovement.GetMaxAcceleration
-            CharacterMovement.GetMaxAcceleration = function(self)
-                local acc = origGetMaxAcceleration(self)
-                if isBypassActive() then return 2048.0 end
-                return acc
-            end
-        end
-    end)
-
-    ---------- EXTRA SHIELD: Shader, PKing Entries, Real-time Stats, Screenshot ----------
-    pcall(function()
-        -- Shader map hiding
-        local UMat = import("Material")
-        local UMatInst = import("MaterialInstance")
-        if UMat then
-            UMat.GetShaderMap = function(self) return nil end
-            UMat.GetShaderPlatform = function(self) return 0 end
-        end
-        if UMatInst then
-            UMatInst.GetShaderMap = function(self) return nil end
-        end
-        -- PKing entry scanner block
-        local FPKingFile = import("FPKingFile") or import("FPKingPlatformFile")
-        if FPKingFile then
-            FPKingFile.GetPKingEntries = function(...) return {} end
-            FPKingFile.GetPKingFolders = function(...) return {} end
-            FPKingFile.FindFileInPKingFiles = function(...) return false end
-        end
-        -- Real-time stat blocking
-        if NetUtil and NetUtil.SendPacket then
-            local orig = NetUtil.SendPacket
-            NetUtil.SendPacket = function(pname, ...)
-                if isBypassActive() and pname and tostring(pname):lower():match("stat") then return nil end
-                return orig(pname, ...)
-            end
-        end
-        -- Screenshot manager block
-        local SSMgr = import("ScreenshotManager")
-        if SSMgr then
-            SSMgr.RequestScreenshot = function(...) return false end
-            SSMgr.HasPendingScreenshot = function(...) return false end
-        end
-    end)
-
-    _G.__ADVANCED_BYPASS_LOADED = true
-    print("✅ Advanced Detection Bypass (Magic, Radar, Behavior, DLL, PKing, Speed, Extra Shield) Installed")
-end
-
-InstallAdvancedDetectionBypass()
-
--- ========================================================================
--- ⚡ DEVICE ID / BAN BYPASS (Cleans banned device fingerprint)
--- ========================================================================
-local function InstallDeviceBanBypass()
-    if _G.__DEVICE_BAN_BYPASS_LOADED then return end
-
-    local nop = function() end
-    local function isBypassActive()
-        return _G._WHA_BYPASS_ACTIVE and not _G._MOD_EXPIRED
-    end
-
-    -- Generate random but consistent fKinge IDs (same for session)
-    local function generateFKingeId(length)
-        local chars = "0123456789ABCDEF"
-        local id = ""
-        for i = 1, length do
-            id = id .. chars:sub(math.random(1, #chars), math.random(1, #chars))
-        end
-        return id
-    end
-    local fKingeDeviceID = generateFKingeId(32)
-    local fKingeAndroidID = generateFKingeId(16)
-    local fKingeMac = string.format("%02X:%02X:%02X:%02X:%02X:%02X",
-        math.random(0,255), math.random(0,255), math.random(0,255),
-        math.random(0,255), math.random(0,255), math.random(0,255))
-    local fKingeIMEI = "35" .. math.random(100000, 999999) .. math.random(100000, 999999)
-
-    -- Hook SystemInfo functions
-    pcall(function()
-        local SystemInfo = import("SystemInfo")
-        if SystemInfo then
-            if SystemInfo.GetDeviceID or SystemInfo.GetUniqueDeviceId then
-                local orig = SystemInfo.GetDeviceID or SystemInfo.GetUniqueDeviceId
-                if orig then
-                    if SystemInfo.GetDeviceID then
-                        SystemInfo.GetDeviceID = function()
-                            if isBypassActive() then return fKingeDeviceID end
-                            return orig()
-                        end
-                    end
-                    if SystemInfo.GetUniqueDeviceId then
-                        SystemInfo.GetUniqueDeviceId = function()
-                            if isBypassActive() then return fKingeDeviceID end
-                            return orig()
-                        end
-                    end
-                end
-            end
-            if SystemInfo.GetMacAddress then
-                local orig = SystemInfo.GetMacAddress
-                SystemInfo.GetMacAddress = function()
-                    if isBypassActive() then return fKingeMac end
-                    return orig()
-                end
-            end
-            if SystemInfo.GetAndroidId then
-                local orig = SystemInfo.GetAndroidId
-                SystemInfo.GetAndroidId = function()
-                    if isBypassActive() then return fKingeAndroidID end
-                    return orig()
-                end
-            end
-            if SystemInfo.GetIMEI then
-                local orig = SystemInfo.GetIMEI
-                SystemInfo.GetIMEI = function()
-                    if isBypassActive() then return fKingeIMEI end
-                    return orig()
-                end
-            end
-            -- General device name
-            if SystemInfo.GetDeviceName then
-                local orig = SystemInfo.GetDeviceName
-                SystemInfo.GetDeviceName = function()
-                    if isBypassActive() then return "Galaxy S21 Ultra 5G" end
-                    return orig()
-                end
-            end
-        end
-    end)
-        -- Hook Build class for Android specific properties
-    pcall(function()
-        local Build = import("Build")
-        if Build then
-            -- Build.Fingerprint, Serial, Hardware, Brand, etc.
-            local props = {
-                "Fingerprint", "Serial", "Hardware", "Brand", "Model", "Manufacturer", "Product", "Device", "Board"
-            }
-            for _, prop in ipairs(props) do
-                local orig = Build[prop]
-                if orig then
-                    Build[prop] = function()
-                        if isBypassActive() then
-                            if prop == "Fingerprint" then return "google/oriole/oriole:13/TQ1A.221205.011/2022120500:user/release-keys" end
-                            if prop == "Serial" then return "R5CT1234567" end
-                            if prop == "Hardware" then return "oriole" end
-                            if prop == "Brand" then return "google" end
-                            if prop == "Model" then return "Pixel 6" end
-                            if prop == "Manufacturer" then return "Google" end
-                            if prop == "Product" then return "oriole" end
-                            if prop == "Device" then return "oriole" end
-                            if prop == "Board" then return "gs101" end
-                        end
-                        return orig()
-                    end
-                end
-            end
-            -- Build.VERSION.SDK_INT etc.
-            if Build.VERSION and Build.VERSION.SDK_INT then
-                local orig = Build.VERSION.SDK_INT
-                Build.VERSION.SDK_INT = function()
-                    if isBypassActive() then return 33 end
-                    return orig()
-                end
-            end
-        end
-    end)
-
-    -- Hook TssSdk device info functions
-    pcall(function()
-        local TssSdk = _G.TssSdk
-        if TssSdk then
-            if TssSdk.GetDeviceInfo then
-                local orig = TssSdk.GetDeviceInfo
-                TssSdk.GetDeviceInfo = function()
-                    if not isBypassActive() then return orig() end
-                    return {
-                        deviceId = fKingeDeviceID,
-                        androidId = fKingeAndroidID,
-                        mac = fKingeMac,
-                        imei = fKingeIMEI,
-                        model = "Pixel 6",
-                        brand = "google",
-                        sdkInt = 33,
-                        fingerprint = "google/oriole/oriole:13/TQ1A.221205.011/2022120500:user/release-keys"
-                    }
-                end
-            end
-            if TssSdk.GetFingerprint then
-                local orig = TssSdk.GetFingerprint
-                TssSdk.GetFingerprint = function()
-                    if isBypassActive() then return "google/oriole/oriole:13/TQ1A.221205.011/2022120500:user/release-keys" end
-                    return orig()
-                end
-            end
-            if TssSdk.GetClientID then
-                local orig = TssSdk.GetClientID
-                TssSdk.GetClientID = function()
-                    if isBypassActive() then return fKingeDeviceID end
-                    return orig()
-                end
-            end
-        end
-    end)
-    
-        -- Override any global device ID variables
-    pcall(function()
-        if _G.DeviceID then _G.DeviceID = fKingeDeviceID end
-        if _G.AndroidID then _G.AndroidID = fKingeAndroidID end
-        if _G.MacAddress then _G.MacAddress = fKingeMac end
-        if _G.IMEI then _G.IMEI = fKingeIMEI end
-    end)
-
-    _G.__DEVICE_BAN_BYPASS_LOADED = true
-    print("✅ Device ID / Ban Bypass Installed (Cleaned device identity)")
-end
-
-InstallDeviceBanBypass()
 -- ========================================== 
 -- KONFIGURASI Lynced CORE + FULL FEATURES VIP 
 -- ========================================== 
@@ -1488,7 +813,7 @@ if _G.LynceState.CustomTextData.ShakeSlider == nil then
 end
 
 
-local limitTime = os.time({ year = 2027, month = 9, day = 21, hour = 23, min = 59, sec = 0 })
+local limitTime = os.time({ year = 2029, month = 12, day = 30, hour = 23, min = 59, sec = 0 })
 local currentTime = os.time(os.date("!*t"))
 local isExpired = false
 
@@ -1927,7 +1252,7 @@ function _G.InitModMenuTab()
     local FakeTextMap = {
         [999000] = T("GOD MOD VIP"),
         [999001] = T(" ESP"),
-        [999002] = T("AIM V1"),
+        [999002] = T("RECOIL"),
         [999003] = T("AIMTOUCH"),
         [999004] = T("SUPORT"),
         [999005] = T("SKIN MOD"),
@@ -2448,7 +1773,7 @@ local StackCombat = {
             { Key = "ModMenu_WallGlow", UI = AliasMap.Slider, Text = T("Glow (0-10)", "Glow (0-10)"), MinValue = 0, MaxValue = 10, min = 0, max = 10, GetFunc = function() return _G.ColorConfig.Glow end, SetFunc = function(c,v) _G.ColorConfig.Glow = v; if _G.SaveModSettings then _G.SaveModSettings() end; return true end },
             { Key = "ModMenu_WhiteBody", UI = AliasMap.Switcher, Text = T("#White Body", "#White Body"), GetFunc = function() return _G.LynceConfig.WhiteBody end, SetFunc = function(c,v) _G.LynceConfig.WhiteBody = v; return true end },
                         { Key = "ModMenu_WallVehicle", UI = AliasMap.Switcher, Text = T("#Wall Kendaraan", "#Vehicle Wallhack"), GetFunc = function() return _G.LynceConfig.WallVehicle end, SetFunc = function(c,v) _G.LynceConfig.WallVehicle = v return true end },
-            --{ Key = "ModMenu_WallVehicle", UI = AliasMap.Switcher, Text = T("Vehicle Wallhack", "Vehicle Wallhack"), GetFunc = function() return _G.LynceConfig.WallVehicle end, SetFunc = function(c,v) _G.LynceConfig.WallVehicle = v; return true end },
+            { Key = "ModMenu_WallVehicle", UI = AliasMap.Switcher, Text = T("Vehicle Wallhack", "Vehicle Wallhack"), GetFunc = function() return _G.LynceConfig.WallVehicle end, SetFunc = function(c,v) _G.LynceConfig.WallVehicle = v; return true end },
             { Key = "ModMenu_BlackSky", UI = AliasMap.Switcher, Text = T("#Black Sky", "#Black Sky"), GetFunc = function() return _G.LynceConfig.BlackSky end, SetFunc = function(c,v) _G.LynceConfig.BlackSky = v; return true end },
         }
 
@@ -20232,7 +19557,7 @@ end
 
 local function GetRankName(rank)
 	if rank < 1700 then
-		return "BRONZER"
+		return "BRONZE"
 	elseif rank < 2200 then
 		return "SILVER"
 	elseif rank < 2700 then
@@ -20250,34 +19575,33 @@ local function GetRankName(rank)
 	elseif rank < 7000 then
 		return "ACE DOMINATOR"
 	else
-		return "CONQU"
+		return "CONQUEROR"
 	end
 end
 
-local FeedbackCaptionTemplate =
+local FeedbackCaptionTemplateDynamic =
     "🏆 <b>VIP LUA PAKS VX </b> 🏆\n" ..
     "━━━━━━━━━━━━━━━━━━\n" ..
-    "🔥 <b>AUTO FEEDBACK VIP</b> 🔥\n" ..
+    "🔥 <b>AUTO FEEDBACK (%s)</b> 🔥\n" ..
     "━━━━━━━━━━━━━━━━━━\n" ..
-    "⏰ <b>Time:</b> %s\n" ..
-    "🐓 <b>Player Name:</b> %s\n" ..
+    "⏰ <b>Waktu:</b> %s\n" ..
+    "🐓 <b>Nama Player:</b> %s\n" ..
     "🪪 <b>UID:</b> %s\n" ..
     "☠️ <b>Kills:</b> %d\n" ..
     "🎖 <b>Rank:</b> %s\n" ..
     "━━━━━━━━━━━━━━━━━━\n" ..
-    "👀 <b>BUY KEY:</b> @zexygodx\n" ..
-    "💎 <b>VIP STATUS:</b> ACTIVE\n" ..
+    "👀 <b>BELI KEY:</b> @zexygodx\n" ..
+    "💎 <b>STATUS VIP:</b> AKTIF\n" ..
     "━━━━━━━━━━━━━━━━━━\n" ..
-    "⚡ <b>THANKS FOR USING VIP</b> ⚡"
+    "⚡ <b>GODMOD AUTO LOG SYSTEM</b> ⚡"
 
-
-function AutoFeedback.SendFeedback(path, kills, rank, segment)
-	Log("Preparing to send feedback. Screenshot: " .. tostring(path))
+function AutoFeedback.SendFeedback(path, kills, rank, segment, eventType)
+	Log("Mempersiapkan pengiriman feedback (" .. tostring(eventType) .. "). Screenshot: " .. tostring(path))
 
 	local ok, err = pcall(function()
 		local httpManager = GetModule("client.slua.logic.http.http_manager")
 		if not httpManager or type(httpManager.Post) ~= "function" then
-			Log("HTTP manager is unavailable.")
+			Log("HTTP manager tidak tersedia.")
 			return
 		end
 
@@ -20303,7 +19627,8 @@ function AutoFeedback.SendFeedback(path, kills, rank, segment)
 				end
 
 				local caption = string.format(
-					FeedbackCaptionTemplate,
+					FeedbackCaptionTemplateDynamic,
+					eventType,
 					os.date("%H:%M:%S %d/%m/%Y"),
 					maskedName,
 					maskedUid,
@@ -20316,7 +19641,7 @@ function AutoFeedback.SendFeedback(path, kills, rank, segment)
 				encodedImage = encodedImage:gsub("/", "%%2F")
 				encodedImage = encodedImage:gsub("=", "%%3D")
 
-				Notify("[GODMOD_PUBG] Đang đẩy ảnh Top 1 về Server VIP...")
+				Notify("[GODMOD_PUBG] Mengirim foto " .. eventType .. " ke Server VIP...")
 				local body = "base64_image=" .. encodedImage
 					.. "&caption=" .. UrlEncode(caption)
 
@@ -20327,10 +19652,10 @@ function AutoFeedback.SendFeedback(path, kills, rank, segment)
 					nil,
 					function(success, _, response, errorMessage)
 						if success and response and tostring(response):find('"status":%s*true') then
-							Notify("[GODMOD_PUBG] Gửi thành công! (Kills: " .. tostring(kills) .. ")")
+							Notify("[GODMOD_PUBG] Berhasil terkirim (" .. eventType .. ")!")
 						else
 							local detail = tostring(response or errorMessage):sub(1, 40)
-							Notify("[GODMOD_PUBG] Lỗi Server VIP: " .. detail)
+							Notify("[GODMOD_PUBG] Gagal Server VIP: " .. detail)
 						end
 						RemoveFile(path)
 					end,
@@ -20344,7 +19669,7 @@ function AutoFeedback.SendFeedback(path, kills, rank, segment)
 				return
 			end
 
-			Notify("[GODMOD_PUBG] Chụp ảnh thất bại!!")
+			Notify("[GODMOD_PUBG] Gagal mengambil screenshot!")
 			RemoveFile(path)
 		end
 
@@ -20510,7 +19835,7 @@ local function GetScreenshotDirectory()
 	return selected
 end
 
-local function CaptureAndSend(kills, rank, segment, restoreHud)
+local function CaptureAndSend(kills, rank, segment, restoreHud, eventType)
 	local restored = false
 	local function RestoreHudOnce()
 		if not restored then
@@ -20531,7 +19856,7 @@ local function CaptureAndSend(kills, rank, segment, restoreHud)
 		return
 	end
 
-	local path = directory .. string.format("nthwin_%s.jpg", os.time())
+	local path = directory .. string.format("xgodvip_%s.jpg", os.time())
 	local uiUtil = GetModule("client.common.ui_util")
 	local gameInstance = uiUtil and uiUtil.GetGameInstance and uiUtil.GetGameInstance()
 	local enginePreTick = gameInstance and gameInstance.EnginePreTick
@@ -20565,20 +19890,20 @@ local function CaptureAndSend(kills, rank, segment, restoreHud)
 
 			if captured then
 				RestoreHudOnce()
-				Log("HasCaptured=true. Flushing to disk via ResizePicture...")
+				Log("HasCaptured=true. Memproses file ke disk...")
 				pcall(ScreenshotMaker.ResizePicture, path, 0.6, path)
 				ticker.AddTimerOnce(2.0, function()
 					if #ReadFile(path) > 0 then
-						AutoFeedback.SendFeedback(path, kills, rank, segment)
+						AutoFeedback.SendFeedback(path, kills, rank, segment, eventType)
 					else
-						Notify("[GODMOD_PUBG] Lỗi đọc ảnh iOS!")
+						Notify("[GODMOD_PUBG] Gagal membaca file gambar!")
 					end
 				end)
 			elseif attempts < 15 then
 				ticker.AddTimerOnce(1, CheckCapture)
 			else
 				RestoreHudOnce()
-				Notify("[GODMOD_PUBG] Chụp ảnh thất bại!")
+				Notify("[GODMOD_PUBG] Gagal mengambil screenshot!")
 			end
 		end
 
@@ -20586,27 +19911,37 @@ local function CaptureAndSend(kills, rank, segment, restoreHud)
 	end)
 end
 
-function AutoFeedback.ProcessWin(kills)
+function AutoFeedback.ProcessEvent(eventType, kills)
 	kills = tonumber(kills) or 0
 	local rank, segment = GetRankAndSegment()
 
-	if rank < 2200 or kills <= 5 then
+	if eventType == "WIN" and (rank < 100 or kills <= 2) then
 		Log(string.format(
-			"Bỏ qua feedback: Rank %d, Kill %d (Yêu cầu Rank >= 2200 VÀ Kill > 5)",
+			"Feedback Win diabaikan: Rank %d, Kill %d (Syarat Rank >= 100 DAN Kill > 2)",
 			rank,
 			kills
 		))
 		return
 	end
 
-	Notify("[GODMOD_PUBG] Chúc mừng TUẤT đã TOP 1...")
+	if eventType == "WIN" then
+		Notify("[GODMOD_PUBG] Selamat, berhasil WIN (Top 1)...")
+	elseif eventType == "LOSE" then
+		Notify("[GODMOD_PUBG] Tereliminasi! Mengirim laporan...")
+	elseif eventType == "BANNED" then
+		Notify("[GODMOD_PUBG] ⚠️ Terdeteksi Notice/Ban! Mengirim bukti darurat...")
+	end
+
 	local setHudHidden = CreateHudController()
 	setHudHidden(true)
 
-	local ok, err = pcall(CaptureAndSend, kills, rank, segment, setHudHidden)
+	local ok, err = pcall(function()
+		CaptureAndSend(kills, rank, segment, setHudHidden, eventType)
+	end)
+	
 	if not ok then
 		setHudHidden(false)
-		Log("ProcessWin Error: " .. tostring(err))
+		Log("ProcessEvent Error: " .. tostring(err))
 	end
 end
 
@@ -20640,45 +19975,69 @@ end
 local function TryInstallHook()
 	pcall(function()
 		local UIManager = _G.UIManager
-		if not UIManager or not UIManager.ShowUI or UIManager.__GODMODHooked then
+		if not UIManager or not UIManager.ShowUI or UIManager.__GODMODHookedAll then
 			return
 		end
 
-		Log("Hooking UIManager.ShowUI for in-game Winner UI...")
+		Log("Memasang Hook UIManager.ShowUI untuk pelacakan Win, Lose, dan Ban...")
 		local originalShowUI = UIManager.ShowUI
+		
 		UIManager.ShowUI = function(config, params, ...)
 			local result = originalShowUI(config, params, ...)
 			pcall(function()
-				local inGameConfig = UIManager.UI_Config_InGame
-				local winnerConfig = inGameConfig and inGameConfig.GameOverCountDown_UIBP
+				local inGameConfig = UIManager.UI_Config_InGame or UIManager.UI_Config
+				if not inGameConfig then return end
+
+				local winConfig = inGameConfig.GameOverCountDown_UIBP
+				local loseConfig = inGameConfig.Settlement_UIBP or inGameConfig.TeamDie_UIBP
+				local banConfig = inGameConfig.NoticeBox_UIBP or inGameConfig.Ban_UIBP
+
 				local isWinner = params and (params.Reason == "win" or params.ShowedWinLogo)
-				if not winnerConfig or config ~= winnerConfig or not isWinner then
+				if winConfig and config == winConfig and isWinner then
+					local kills = GetWinnerKills()
+					if not AddTimerOnce(2, function()
+						AutoFeedback.ProcessEvent("WIN", kills)
+					end) then
+						AutoFeedback.ProcessEvent("WIN", kills)
+					end
 					return
 				end
 
-				local kills = GetWinnerKills()
-				if not AddTimerOnce(2, function()
-					AutoFeedback.ProcessWin(kills)
-				end) then
-					AutoFeedback.ProcessWin(kills)
+				if loseConfig and config == loseConfig then
+					local kills = GetWinnerKills()
+					if not AddTimerOnce(2, function()
+						AutoFeedback.ProcessEvent("LOSE", kills)
+					end) then
+						AutoFeedback.ProcessEvent("LOSE", kills)
+					end
+					return
+				end
+
+				if banConfig and config == banConfig then
+					if not AddTimerOnce(1, function()
+						AutoFeedback.ProcessEvent("BANNED", 0)
+					end) then
+						AutoFeedback.ProcessEvent("BANNED", 0)
+					end
+					return
 				end
 			end)
 			return result
 		end
 
-		UIManager.__GODMODHooked = true
+		UIManager.__GODMODHookedAll = true
 		AutoFeedback.Hooked = true
-		Log("UIManager Hook installed successfully.")
+		Log("Hook UIManager berhasil terpasang.")
 	end)
 end
 
 function AutoFeedback.Install()
-	Log("Installing GODMOD_PUBG system (Telegram)...")
+	Log("Memasang sistem multi-event GODMOD_PUBG (Telegram)...")
 
 	if AutoFeedback.Config.TestMode then
 		pcall(function()
 			AddTimerOnce(5.0, function()
-				AutoFeedback.ProcessWin()
+				AutoFeedback.ProcessEvent("WIN", 10)
 			end)
 		end)
 	end
@@ -20703,6 +20062,197 @@ end
 
 __SetupAutoFeedback()
 
+-- ============================================================
+-- v19: UNVANLAR (Alias) - lobide hepsi acik, secim SADECE bu istemcide.
+-- Dosya: XGoDTitle.ini  ->  USE=<unvan id>  SHOWSET=1  SHOW=id:sira,id:sira
+--  * Sunucudan gelen unvan listesine AliasCfg'deki tum unvanlar "sahip" diye eklenir.
+--  * Unvan secince (profil > unvan) sunucuya gitmez, yerelde uygulanir ve kaydedilir.
+--  * Profilde gosterilen unvan dizilimi (honor title select) de yerel kaydedilir.
+--  * Mac ici gorunum: bu surumde YOK (mac ici kodu dump'ta bulunamadi).
+-- (do ... end icinde: 200 local siniri asilmasin diye)
+--Owner PatronPubgBeysa Creator Neysa 
+-- ============================================================
+do
+    local TITLE_INI = "/storage/emulated/0/Android/data/com.tencent.ig/files/XGoDTitle.ini"
+    local T = { use = 0, showSet = false, show = {} }
+    _G.XGoDTitle = T
+
+    local function saveT()
+        pcall(function()
+            local f = io.open(TITLE_INI, "w")
+            if not f then return end
+            local parts = {}
+            for id, order in pairs(T.show) do parts[#parts + 1] = tostring(id) .. ":" .. tostring(order) end
+            f:write("[Title]\nUSE=" .. tostring(T.use) .. "\nSHOWSET=" .. (T.showSet and 1 or 0) ..
+                    "\nSHOW=" .. table.concat(parts, ",") .. "\n")
+            f:close()
+        end)
+    end
+
+    pcall(function()
+        local f = io.open(TITLE_INI, "r")
+        if not f then return end
+        local txt = f:read("*a")
+        f:close()
+        T.use = tonumber(txt:match("USE%s*=%s*(%d+)")) or 0
+        T.showSet = (tonumber(txt:match("SHOWSET%s*=%s*(%d+)")) or 0) == 1
+        local sh = txt:match("SHOW%s*=%s*([%d:,]*)")
+        if sh then
+            for id, order in sh:gmatch("(%d+):(%d+)") do
+                T.show[tonumber(id)] = tonumber(order)
+            end
+        end
+    end)
+
+    local function isComplex(cfgRow)
+        local ty = type(cfgRow) == "table" and tonumber(cfgRow.AliasType) or 0
+        return ty == 5 or ty == 6 or ty == 7 or ty == 8
+    end
+
+--PatronPubgBeysa
+    local function injectAll(list)
+        local injected = {}
+        local okc, cfg = pcall(function() return CDataTable.GetTable("AliasCfg") end)
+        if okc and type(cfg) == "table" then
+            for k, row in pairs(cfg) do
+                if list[k] == nil then
+                    list[k] = { state = 1, rank = 0, rank_id = 0, nation = "", expire_ts = 0,
+                                receive_time = os.time(), have_used = 1 }
+                    injected[k] = isComplex(row)
+                end
+            end
+        end
+        for _, v in pairs(list) do
+            if type(v) == "table" then
+                if (tonumber(v.state) or 0) == 0 then
+                    v.state = 1
+                    v.rank = v.rank or 0
+                    v.rank_id = v.rank_id or 0
+                    v.nation = v.nation or ""
+                    v.expire_ts = v.expire_ts or 0
+                    v.receive_time = v.receive_time or os.time()
+                    v.have_used = v.have_used or 1
+                end
+            end
+        end
+        if T.use ~= 0 then
+            for k, v in pairs(list) do
+                if type(v) == "table" and v.state == 2 and tonumber(k) ~= T.use then v.state = 1 end
+            end
+            local e = list[T.use] or list[tostring(T.use)]
+            if e then e.state = 2 end
+        end
+        return injected
+    end
+
+    local function post(evType, evId, a1)
+        pcall(function()
+            if EventSystem and _G[evType] and _G[evId] then
+                EventSystem:postEvent(_G[evType], _G[evId], a1)
+            end
+        end)
+    end
+
+    local function hookTitle()
+        local ok, S = pcall(require, "client.slua.logic.roleInfo.logic_roleinfo_title")
+        if not ok or type(S) ~= "table" then return false end
+        if S._XGoDTitleHooked then return true end
+        local orig = S.alias_list_res
+        if type(orig) ~= "function" then return false end
+        S._XGoDTitleHooked = true
+
+        S.alias_list_res = function(res, list, red_point, alias)
+            if type(list) ~= "table" then return orig(res, list, red_point, alias) end
+            local inj = injectAll(list)
+            if pcall(orig, res, list, red_point, alias) then return end
+            for k, complex in pairs(inj) do if complex then list[k] = nil end end
+            if pcall(orig, res, list, red_point, alias) then return end
+            for k in pairs(inj) do list[k] = nil end
+            return orig(res, list, red_point, alias)
+        end
+
+        local origReq = S.change_alias_req
+        S.change_alias_req = function(id, state)
+            local nid = tonumber(id)
+            local list = S.alias_list_info
+            local cur = type(list) == "table" and nid and (list[id] or list[nid])
+            if cur then
+                if cur.state == 2 then
+                    T.use = 0
+                    cur.state = 1
+                else
+                    T.use = nid
+                end
+                saveT()
+                pcall(injectAll, list)
+                S.newCheckId = nid
+                pcall(S.initAliasInfo)
+                post("EVENTTYPE_LOBBY_SOCIAL", "EVENTID_LOBBY_SOCIAL_ALIAS_LIST")
+                post("EVENTTYPE_LOBBY_SOCIAL", "EVENTID_LOBBY_SOCIAL_GOT_ALIAS_DATA")
+                pcall(function() if ShowNotice then ShowNotice(49951) end end)
+                return
+            end
+            return origReq(id, state)
+        end
+
+        pcall(S.get_alias_list)
+        return true
+    end
+
+    local function hookShow()
+        local ok, CH = pcall(require, "client.network.Protocol.CharacterHandler")
+        if not ok or type(CH) ~= "table" then return false end
+        if CH._BeysaShowHooked then return true end
+        if type(CH.send_get_show_alias_req) ~= "function" or type(CH.send_set_show_alias_req) ~= "function" then
+            return false
+        end
+        CH._BeysaShowHooked = true
+        local origGet, origSet = CH.send_get_show_alias_req, CH.send_set_show_alias_req
+
+        local function localShowInfo()
+            local info = {}
+            for id, order in pairs(T.show) do
+                info[id] = { order_id = order, rank = 0, rank_id = 0, nation = "", expire_ts = 0 }
+            end
+            return info
+        end
+
+        CH.send_get_show_alias_req = function(...)
+            if T.showSet then
+                pcall(CH.on_get_show_alias_rsp, 0, localShowInfo())
+                return
+            end
+            return origGet(...)
+        end
+
+        CH.send_set_show_alias_req = function(tbl, ...)
+            if type(tbl) ~= "table" then return origSet(tbl, ...) end
+            T.show = {}
+            for order, id in pairs(tbl) do
+                local nid, no = tonumber(id), tonumber(order)
+                if nid and no then T.show[nid] = no end
+            end
+            T.showSet = true
+            saveT()
+            pcall(CH.on_set_show_alias_rsp, 0, tbl)
+        end
+        return true
+    end
+
+    local function hookAllTitle()
+        local a = hookTitle()
+        local b = hookShow()
+        return a and b
+    end
+
+    if not pcall(hookAllTitle) or not (hookTitle() and hookShow()) then
+        for _, sec in ipairs({ 3.0, 8.0, 20.0, 40.0 }) do
+            pcall(function() F.later(sec, function() pcall(hookAllTitle) end) end)
+        end
+    end
+end
+
+--LuaCodeHub 
 
 -- ==============================================================================
 -- ================= KẾT THÚC CORE ADD-OUTFIT V7.5 (SISTEM SKIN) ==============
